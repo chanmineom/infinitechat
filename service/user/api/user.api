@@ -19,14 +19,14 @@ type RegisterReq {
 	Nickname        string `json:"nickname"`
 }
 
-// LoginByPassword
-type LoginByPasswordReq {
+// LoginPassword
+type LoginPasswordReq {
 	Account  string `json:"account"`
 	Password string `json:"password"`
 }
 
 // LoginByCode
-type LoginByCodeReq {
+type LoginCodeReq {
 	Account string `json:"account"`
 	Code    string `json:"code"`
 }
@@ -50,6 +50,9 @@ type LoginResp {
 )
 service user-api {
 	@handler sendCaptcha // 发送验证码
-	get /sendCaptcha (sendCaptchaReq) returns (string)
+	get /sendCaptcha (SendCaptchaReq) returns (string)
+
+	@handler loginPassword
+	post /loginPassword (LoginPasswordReq) returns (LoginResp)
 }
 
