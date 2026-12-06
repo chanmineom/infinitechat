@@ -19,6 +19,7 @@ type Config struct {
 
 	Etcd     EtcdConf  `json:",optional"`
 	Minio    MinioConf `json:",optional"`
+	Kafka    KafkaConf `json:",optional"`
 	Auth     AuthConf
 	Mail     MailConf     `json:",optional"`
 	Register RegisterConf `json:",optional"`
@@ -38,6 +39,11 @@ type MinioConf struct {
 	AccessKey string `json:",optional"`
 	SecretKey string `json:",optional"`
 	Bucket    string `json:",default=infinitechat"`
+}
+
+// KafkaConf 配置 broker 列表。
+type KafkaConf struct {
+	Brokers []string `json:",optional"`
 }
 
 // AuthConf 配置令牌签名和有效期（秒）。

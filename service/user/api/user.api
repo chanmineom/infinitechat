@@ -126,6 +126,60 @@ type RefreshTokenReq {
 	RefreshToken string `json:"refreshToken"`
 }
 
+// ============================ 联系人 ============================
+type FriendDetail {
+	UserId    string `json:"userId"`
+	Nickname  string `json:"nickname"`
+	Avatar    string `json:"avatar"`
+	Email     string `json:"email"`
+	Phone     string `json:"phone"`
+	Signature string `json:"signature"`
+	Gender    int32  `json:"gender"`
+	SessionId string `json:"sessionId"`
+	Status    int32  `json:"status"`
+}
+
+type SearchUserReq {
+	UserId  string `path:"userId"`
+	Keyword string `form:"keyword"`
+}
+
+type SearchUserResp {
+	FriendDetail
+}
+
+type GetFriendsReq {
+	UserId   string `path:"userId"`
+	PageNum  int32  `form:"pageNum,default=1"`
+	PageSize int32  `form:"pageSize,default=20,range=[1:100]"`
+	Key      string `form:"key,optional"`
+}
+
+type GetFriendsResp {
+	List        []FriendItem `json:"list"`
+	Total       int64        `json:"total"`
+	PageSize    int64        `json:"pageSize"`
+	PageNum     int64        `json:"pageNum"`
+	Pages       int64        `json:"pages"`
+	HasNext     bool         `json:"hasNext"`
+	HasPrevious bool         `json:"hasPrevious"`
+}
+
+type FriendItem {
+	UserId    string `json:"userId"`
+	Nickname  string `json:"nickname"`
+	Avatar    string `json:"avatar"`
+	Signature string `json:"signature"`
+	Status    int64  `json:"status"`
+	SessionId string `json:"sessionId"`
+}
+
+type SendFriendRequestReq {
+	UserId        string `path:"userId"`
+	ReceiveUserId string `path:"receiveUserId"`
+	Msg           string `json:"msg,optional" validate:"required" msg:"required=申请信息不能为空"`
+}
+
 @server (
 	prefix:  /api/user
 	group:   user
@@ -170,5 +224,21 @@ service user-api {
 
 	@handler refreshToken
 	post /auth/refresh (RefreshTokenReq) returns (string)
+}
+
+@server (
+	prefix:  /api/contact
+	group:   contact
+	timeout: 10s
+)
+service user-api {
+	@handler searchUser
+	get /:userId/user/search (SearchUserReq) returns (SearchUserResp)
+
+	@handler getFriends
+	get /:userId/friend (GetFriendsReq) returns (GetFriendsResp)
+
+	@handler sendFriendRequest
+	post /:userId/friend/:receiveUserId (SendFriendRequestReq) returns (bool)
 }
 

@@ -6,12 +6,17 @@ package svc
 import (
 	"time"
 
+	"github.com/chanmineom/infinitechat/common/kafka"
 	"github.com/chanmineom/infinitechat/common/wslocator"
 	"github.com/chanmineom/infinitechat/service/user/api/internal/config"
+	userconst "github.com/chanmineom/infinitechat/service/user/api/internal/pkg/constants"
 	"github.com/chanmineom/infinitechat/service/user/api/internal/pkg/mailer"
+	"github.com/chanmineom/infinitechat/service/user/api/internal/pkg/notify"
 	"github.com/chanmineom/infinitechat/service/user/api/internal/pkg/storage"
 	"github.com/chanmineom/infinitechat/service/user/api/internal/pkg/token"
+	"github.com/chanmineom/infinitechat/service/user/model/apply_friend"
 	"github.com/chanmineom/infinitechat/service/user/model/balance_log"
+	"github.com/chanmineom/infinitechat/service/user/model/friend"
 	"github.com/chanmineom/infinitechat/service/user/model/user"
 	"github.com/chanmineom/infinitechat/service/user/model/user_balance"
 	"github.com/zeromicro/go-zero/core/logx"
@@ -28,11 +33,15 @@ type ServiceContext struct {
 	UserModel        user.UserModel
 	UserBalanceModel user_balance.UserBalanceModel
 	BalanceLogModel  balance_log.BalanceLogModel
+	FriendModel      friend.FriendModel
+	ApplyFriendModel apply_friend.ApplyFriendModel
 
 	Tokens    *token.Manager
 	Mailer    *mailer.Mailer
 	Storage   *storage.Storage
+	Notifier  *notify.Notifier
 	WsLocator *wslocator.Locator
+	Kafka     *kafka.PusherManager
 }
 
 func NewServiceContext(c config.Config) *ServiceContext {
@@ -42,6 +51,8 @@ func NewServiceContext(c config.Config) *ServiceContext {
 	userModel := user.NewUserModel(conn, c.Cache)
 	userBalanceModel := user_balance.NewUserBalanceModel(conn, c.Cache)
 	balanceLogModel := balance_log.NewBalanceLogModel(conn, c.Cache)
+	friendModel := friend.NewFriendModel(conn, c.Cache)
+	applyFriendModel := apply_friend.NewApplyFriendModel(conn, c.Cache)
 
 	accessTTL := time.Duration(c.Auth.AccessExpire) * time.Second
 	if accessTTL <= 0 {
@@ -56,6 +67,11 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		FromName: c.Mail.FromName,
 		Subject:  c.Mail.Subject,
 	})
+
+	var pusher *kafka.PusherManager
+	if len(c.Kafka.Brokers) > 0 {
+		pusher = kafka.NewPusherManager(c.Kafka.Brokers, userconst.AllKafkaTopics())
+	}
 
 	var store *storage.Storage
 	if c.Minio.URL != "" {
@@ -79,9 +95,13 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		UserModel:        userModel,
 		UserBalanceModel: userBalanceModel,
 		BalanceLogModel:  balanceLogModel,
+		FriendModel:      friendModel,
+		ApplyFriendModel: applyFriendModel,
 		Tokens:           token.New(c.Auth.AccessSecret, accessTTL),
 		Mailer:           mailer,
 		Storage:          store,
+		Notifier:         notify.New(pusher),
 		WsLocator:        locator,
+		Kafka:            pusher,
 	}
 }

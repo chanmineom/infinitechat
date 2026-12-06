@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"time"
 
+	contact "github.com/chanmineom/infinitechat/service/user/api/internal/handler/contact"
 	user "github.com/chanmineom/infinitechat/service/user/api/internal/handler/user"
 	"github.com/chanmineom/infinitechat/service/user/api/internal/svc"
 
@@ -14,6 +15,28 @@ import (
 )
 
 func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
+	server.AddRoutes(
+		[]rest.Route{
+			{
+				Method:  http.MethodGet,
+				Path:    "/:userId/friend",
+				Handler: contact.GetFriendsHandler(serverCtx),
+			},
+			{
+				Method:  http.MethodPost,
+				Path:    "/:userId/friend/:receiveUserId",
+				Handler: contact.SendFriendRequestHandler(serverCtx),
+			},
+			{
+				Method:  http.MethodGet,
+				Path:    "/:userId/user/search",
+				Handler: contact.SearchUserHandler(serverCtx),
+			},
+		},
+		rest.WithPrefix("/api/contact"),
+		rest.WithTimeout(10000*time.Millisecond),
+	)
+
 	server.AddRoutes(
 		[]rest.Route{
 			{

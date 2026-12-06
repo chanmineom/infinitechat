@@ -32,6 +32,10 @@ Minio:
   SecretKey: minio-secret-key-change-me
   Bucket: infinitechat
 
+Kafka:
+  Brokers:
+    - localhost:9092
+
 Auth:
   AccessSecret: "6J8v9C2gX5qR1tY7zUw3eD0fA4bK7hN2mP5lO9iI1jG6kL8nV4cB3yT0xQ"
   AccessExpire: 1800

@@ -10,6 +10,27 @@ type BalanceLogItem struct {
 	Time     string `json:"time"`
 }
 
+type FriendDetail struct {
+	UserId    string `json:"userId"`
+	Nickname  string `json:"nickname"`
+	Avatar    string `json:"avatar"`
+	Email     string `json:"email"`
+	Phone     string `json:"phone"`
+	Signature string `json:"signature"`
+	Gender    int32  `json:"gender"`
+	SessionId string `json:"sessionId"`
+	Status    int32  `json:"status"`
+}
+
+type FriendItem struct {
+	UserId    string `json:"userId"`
+	Nickname  string `json:"nickname"`
+	Avatar    string `json:"avatar"`
+	Signature string `json:"signature"`
+	Status    int64  `json:"status"`
+	SessionId string `json:"sessionId"`
+}
+
 type GetBalanceDetailReq struct {
 	UserId   int64 `path:"userId,optional" validate:"required" msg:"required=用户ID不能为空"`
 	PageNum  int32 `json:"pageNum,default=1" form:"pageNum,default=1"`
@@ -24,6 +45,23 @@ type GetBalanceDetailResp struct {
 	Pages       int64            `json:"pages"`
 	HasNext     bool             `json:"hasNext"`
 	HasPrevious bool             `json:"hasPrevious"`
+}
+
+type GetFriendsReq struct {
+	UserId   string `path:"userId"`
+	PageNum  int32  `form:"pageNum,default=1"`
+	PageSize int32  `form:"pageSize,default=20,range=[1:100]"`
+	Key      string `form:"key,optional"`
+}
+
+type GetFriendsResp struct {
+	List        []FriendItem `json:"list"`
+	Total       int64        `json:"total"`
+	PageSize    int64        `json:"pageSize"`
+	PageNum     int64        `json:"pageNum"`
+	Pages       int64        `json:"pages"`
+	HasNext     bool         `json:"hasNext"`
+	HasPrevious bool         `json:"hasPrevious"`
 }
 
 type GetUploadUrlReq struct {
@@ -89,8 +127,23 @@ type RegisterResp struct {
 	WsServerUri  string `json:"wsServerUri"`
 }
 
+type SearchUserReq struct {
+	UserId  string `path:"userId"`
+	Keyword string `form:"keyword"`
+}
+
+type SearchUserResp struct {
+	FriendDetail
+}
+
 type SendCaptchaReq struct {
 	Account string `form:"account,optional" validate:"required,min=5,max=20" msg:"required=账号不能为空;min=账号长度在5到20之间;max=账号长度在5到20之间"`
+}
+
+type SendFriendRequestReq struct {
+	UserId        string `path:"userId"`
+	ReceiveUserId string `path:"receiveUserId"`
+	Msg           string `json:"msg,optional" validate:"required" msg:"required=申请信息不能为空"`
 }
 
 type UpdateAvatarReq struct {
