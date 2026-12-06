@@ -1,6 +1,12 @@
 package balance_log
 
-import "github.com/zeromicro/go-zero/core/stores/sqlx"
+import (
+	"context"
+	"fmt"
+
+	"github.com/zeromicro/go-zero/core/stores/cache"
+	"github.com/zeromicro/go-zero/core/stores/sqlx"
+)
 
 var _ BalanceLogModel = (*customBalanceLogModel)(nil)
 
@@ -9,7 +15,8 @@ type (
 	// and implement the added methods in customBalanceLogModel.
 	BalanceLogModel interface {
 		balanceLogModel
-		withSession(session sqlx.Session) BalanceLogModel
+		CountByUserId(ctx context.Context, userId int64) (int64, error)
+		FindPageByUserId(ctx context.Context, userId int64, pageNum, pageSize int) ([]*BalanceLog, error)
 	}
 
 	customBalanceLogModel struct {
@@ -18,12 +25,31 @@ type (
 )
 
 // NewBalanceLogModel returns a model for the database table.
-func NewBalanceLogModel(conn sqlx.SqlConn) BalanceLogModel {
+func NewBalanceLogModel(conn sqlx.SqlConn, c cache.CacheConf, opts ...cache.Option) BalanceLogModel {
 	return &customBalanceLogModel{
-		defaultBalanceLogModel: newBalanceLogModel(conn),
+		defaultBalanceLogModel: newBalanceLogModel(conn, c, opts...),
 	}
 }
 
-func (m *customBalanceLogModel) withSession(session sqlx.Session) BalanceLogModel {
-	return NewBalanceLogModel(sqlx.NewSqlConnFromSession(session))
+// CountByUserId 统计总数，用于分页计算
+func (m *customBalanceLogModel) CountByUserId(ctx context.Context, userId int64) (int64, error) {
+	query := fmt.Sprintf("select count(*) from %s where `user_id` = ?", m.table)
+	var count int64
+	err := m.CachedConn.QueryRowNoCacheCtx(ctx, &count, query, userId)
+	if err != nil {
+		return 0, err
+	}
+	return count, nil
+}
+
+func (m *customBalanceLogModel) FindPageByUserId(ctx context.Context, userId int64, pageNum, pageSize int) ([]*BalanceLog, error) {
+	offset := (pageNum - 1) * pageSize
+	query := fmt.Sprintf("select %s from %s where `user_id` = ? order by `created_time` desc limit ?, ?", balanceLogRows, m.table)
+
+	var res []*BalanceLog
+	err := m.CachedConn.QueryRowsNoCacheCtx(ctx, &res, query, userId, offset, pageSize)
+	if err != nil {
+		return nil, err
+	}
+	return res, nil
 }

@@ -2,33 +2,51 @@ syntax = "v1"
 
 info (
 	title: "用户服务"
-	desc:  "实现用户相关功能"
+	desc:  "用户、联系人、群聊统一 HTTP 接口"
 )
 
-// sendCaptcha
+// ============================ 通用 ============================
+type UserIdReq {
+	UserId int64 `json:"userId,optional" form:"userId,optional" validate:"required" msg:"required=用户ID不能为空"`
+}
+
+type UserIdPathReq {
+	UserId int64 `path:"userId,optional" validate:"required" msg:"required=用户ID不能为空"`
+}
+
+// ============================ 用户 ============================
 type SendCaptchaReq {
-	Account string `form:"account,optional" validate:"required,min=5,max=20" msg:""`
+	Account string `form:"account,optional" validate:"required,min=5,max=20" msg:"required=账号不能为空;min=账号长度在5到20之间;max=账号长度在5到20之间"`
 }
 
-// register
-type RegisterReq {
-	Account         string `json:"account"`
-	Password        string `json:"password"`
-	ConfirmPassword string `json:"confirmPassword"`
-	Code            string `json:"code"`
-	Nickname        string `json:"nickname"`
+type RegisterRequest {
+	Account         string `json:"account" form:"account,optional" validate:"required" msg:"required=账号不能为空"`
+	Password        string `json:"password" form:"password,optional" validate:"required" msg:"required=密码不能为空"`
+	ConfirmPassword string `json:"confirmPassword" form:"confirmPassword,optional" validate:"required" msg:"required=确认密码不能为空"`
+	Code            string `json:"code" form:"code,optional" validate:"required" msg:"required=验证码不能为空"`
+	Nickname        string `json:"nickname" form:"nickname,optional" validate:"required" msg:"required=昵称不能为空"`
 }
 
-// LoginPassword
+type RegisterResp {
+	UserId       int64  `json:"userId"`
+	Account      string `json:"account"`
+	Nickname     string `json:"nickname"`
+	Avatar       string `json:"avatar"`
+	Gender       int32  `json:"gender"`
+	Description  string `json:"description"`
+	Token        string `json:"token"`
+	RefreshToken string `json:"refreshToken"`
+	WsServerUri  string `json:"wsServerUri"`
+}
+
 type LoginPasswordReq {
-	Account  string `json:"account"`
-	Password string `json:"password"`
+	Account  string `json:"account" form:"account,optional" validate:"required" msg:"required=账号不能为空"`
+	Password string `json:"password" form:"password,optional" validate:"required" msg:"required=密码不能为空"`
 }
 
-// LoginByCode
 type LoginCodeReq {
-	Account string `json:"account"`
-	Code    string `json:"code"`
+	Account string `json:"account" form:"account,optional" validate:"required" msg:"required=账号不能为空"`
+	Code    string `json:"code" form:"code,optional" validate:"required" msg:"required=验证码不能为空"`
 }
 
 type LoginResp {
@@ -43,16 +61,114 @@ type LoginResp {
 	WsServerUri  string `json:"wsServerUri"`
 }
 
+type UserInfoResp {
+	UserId      int64  `json:"userId"`
+	Nickname    string `json:"nickname"`
+	Avatar      string `json:"avatar"`
+	Description string `json:"description"`
+	Account     string `json:"account"`
+	Gender      int64  `json:"gender"`
+}
+
+type UpdatePasswordReq {
+	Account         string `json:"account" form:"account,optional" validate:"required" msg:"required=账号不能为空"`
+	Password        string `json:"password" form:"password,optional" validate:"required" msg:"required=密码不能为空"`
+	ConfirmPassword string `json:"confirmPassword" form:"confirmPassword,optional" validate:"required" msg:"required=确认密码不能为空"`
+	Code            string `json:"code" form:"code,optional" validate:"required" msg:"required=验证码不能为空"`
+}
+
+type GetUploadUrlReq {
+	FileName string `json:"fileName,optional" form:"fileName,optional" validate:"required" msg:"required=文件名不能为空"`
+}
+
+type GetUploadUrlResp {
+	UploadUrl   string `json:"uploadUrl"`
+	DownloadUrl string `json:"downloadUrl"`
+}
+
+type UpdateAvatarReq {
+	Uri    string `json:"uri" form:"uri,optional" validate:"required" msg:"required=uri不能为空"`
+	UserId int64  `json:"userId" form:"userId,optional" validate:"required" msg:"required=用户ID不能为空"`
+}
+
+type GetUserBalanceReq {
+	UserIdPathReq
+}
+
+type GetUserBalanceResp {
+	Balance string `json:"balance"`
+}
+
+type GetBalanceDetailReq {
+	UserId   int64 `path:"userId,optional" validate:"required" msg:"required=用户ID不能为空"`
+	PageNum  int32 `json:"pageNum,default=1" form:"pageNum,default=1"`
+	PageSize int32 `json:"pageSize,default=20,range=[1:100]" form:"pageSize,default=20,range=[1:100]"`
+}
+
+type GetBalanceDetailResp {
+	List        []BalanceLogItem `json:"list"`
+	Total       int64            `json:"total"`
+	PageSize    int64            `json:"pageSize"`
+	PageNum     int64            `json:"pageNum"`
+	Pages       int64            `json:"pages"`
+	HasNext     bool             `json:"hasNext"`
+	HasPrevious bool             `json:"hasPrevious"`
+}
+
+type BalanceLogItem {
+	UserName string `json:"userName"`
+	Type     int32  `json:"type"`
+	Amount   string `json:"amount"`
+	Time     string `json:"time"`
+}
+
+type RefreshTokenReq {
+	RefreshToken string `json:"refreshToken"`
+}
+
 @server (
 	prefix:  /api/user
 	group:   user
 	timeout: 10s
 )
 service user-api {
-	@handler sendCaptcha // 发送验证码
+	@handler sendCaptcha
 	get /sendCaptcha (SendCaptchaReq) returns (string)
+
+	@handler register
+	post /register (RegisterRequest) returns (RegisterResp)
 
 	@handler loginPassword
 	post /loginPassword (LoginPasswordReq) returns (LoginResp)
+
+	@handler loginCode
+	post /loginCode (LoginCodeReq) returns (LoginResp)
+
+	@handler logout
+	post /logout (UserIdReq) returns (bool)
+
+	@handler getUserInfo
+	get /getUserInfo (UserIdReq) returns (UserInfoResp)
+
+	@handler updatePassword
+	post /updatePassword (UpdatePasswordReq) returns (string)
+
+	@handler refreshUri
+	get /refresh/uri (UserIdReq) returns (string)
+
+	@handler getUploadUrl
+	get /uploadUrl (GetUploadUrlReq) returns (GetUploadUrlResp)
+
+	@handler updateAvatar
+	post /update/avatar (UpdateAvatarReq) returns (bool)
+
+	@handler getUserBalance
+	get /balance/:userId (GetUserBalanceReq) returns (GetUserBalanceResp)
+
+	@handler getBalanceDetail
+	get /balanceDetail/:userId (GetBalanceDetailReq) returns (GetBalanceDetailResp)
+
+	@handler refreshToken
+	post /auth/refresh (RefreshTokenReq) returns (string)
 }
 

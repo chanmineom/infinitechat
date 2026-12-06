@@ -3,27 +3,19 @@ package middleware
 import (
 	"net/http"
 
-	"github.com/chanmineom/infinitechat/common/errcode"
-	"github.com/chanmineom/infinitechat/common/logger"
-	"github.com/chanmineom/infinitechat/common/response"
+	"github.com/chanmineom/infinitechat/common/errorx"
+	"github.com/zeromicro/go-zero/core/logx"
 	"github.com/zeromicro/go-zero/rest/httpx"
 )
 
-func RecoverMiddleware(next http.HandlerFunc) http.HandlerFunc {
+// Recover 将意外的 panic 转换为统一的错误封装。
+// 业务代码不得依赖 panic 进行控制流。
+func Recover(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		defer func() {
-			if err := recover(); err != nil {
-				if bizErr, ok := err.(errcode.ErrorCode); ok {
-					// 系统级错误走 ErrorCode，让 user.go 的 SetErrorHandlerCtx 统一处理
-					if bizErr.Code >= 50000 {
-						httpx.ErrorCtx(r.Context(), w, bizErr)
-						return
-					}
-					httpx.OkJsonCtx(r.Context(), w, response.Fail(bizErr))
-					return
-				}
-				logger.Errorf("panic recovered: %v", err)
-				httpx.ErrorCtx(r.Context(), w, errcode.SystemError)
+			if v := recover(); v != nil {
+				logx.WithContext(r.Context()).Errorf("panic recovered: %v", v)
+				httpx.ErrorCtx(r.Context(), w, errorx.ErrSystem)
 			}
 		}()
 		next(w, r)

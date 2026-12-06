@@ -18,13 +18,68 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 		[]rest.Route{
 			{
 				Method:  http.MethodPost,
+				Path:    "/auth/refresh",
+				Handler: user.RefreshTokenHandler(serverCtx),
+			},
+			{
+				Method:  http.MethodGet,
+				Path:    "/balance/:userId",
+				Handler: user.GetUserBalanceHandler(serverCtx),
+			},
+			{
+				Method:  http.MethodGet,
+				Path:    "/balanceDetail/:userId",
+				Handler: user.GetBalanceDetailHandler(serverCtx),
+			},
+			{
+				Method:  http.MethodGet,
+				Path:    "/getUserInfo",
+				Handler: user.GetUserInfoHandler(serverCtx),
+			},
+			{
+				Method:  http.MethodPost,
+				Path:    "/loginCode",
+				Handler: user.LoginCodeHandler(serverCtx),
+			},
+			{
+				Method:  http.MethodPost,
 				Path:    "/loginPassword",
 				Handler: user.LoginPasswordHandler(serverCtx),
+			},
+			{
+				Method:  http.MethodPost,
+				Path:    "/logout",
+				Handler: user.LogoutHandler(serverCtx),
+			},
+			{
+				Method:  http.MethodGet,
+				Path:    "/refresh/uri",
+				Handler: user.RefreshUriHandler(serverCtx),
+			},
+			{
+				Method:  http.MethodPost,
+				Path:    "/register",
+				Handler: user.RegisterHandler(serverCtx),
 			},
 			{
 				Method:  http.MethodGet,
 				Path:    "/sendCaptcha",
 				Handler: user.SendCaptchaHandler(serverCtx),
+			},
+			{
+				Method:  http.MethodPost,
+				Path:    "/update/avatar",
+				Handler: user.UpdateAvatarHandler(serverCtx),
+			},
+			{
+				Method:  http.MethodPost,
+				Path:    "/updatePassword",
+				Handler: user.UpdatePasswordHandler(serverCtx),
+			},
+			{
+				Method:  http.MethodGet,
+				Path:    "/uploadUrl",
+				Handler: user.GetUploadUrlHandler(serverCtx),
 			},
 		},
 		rest.WithPrefix("/api/user"),

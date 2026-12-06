@@ -1,34 +1,52 @@
 Name: user-api
 Host: 0.0.0.0
-Port: 8888
+Port: 8104
+
+Log:
+  Mode: console
+  Encoding: plain
+  Level: info
+
+DataSource: root:200307@tcp(192.168.64.2:3306)/infinitechat?charset=utf8mb4&parseTime=True&loc=Local
 
 Redis:
-  Host: localhost:6379
+  Host: 192.168.64.2:6379
   Pass: ""
   Type: node
 
 Cache:
-  Host: localhost:6379
-  Pass: ""
-  Type: node
-
-Minio:
-  Url: http://localhost:9000
-  AccessKey: root
-  SecretKey: 123456
-
-DataSource: root:password@tcp(localhost:3306)/infinitechat?charset=utf8mb4&parseTime=True&loc=Local
+  - Host: 192.168.64.2:6379
+    Pass: ""
+    Type: node
 
 Etcd:
   Endpoints:
-    - localhost:2379
+    - 192.168.64.2:2379
   Prefix: /services/realtimeservice
+  RegisterKey: /services/user.api
+  PublicIP: 127.0.0.1
 
-Kafka:
-  Brokers:
-    - "localhost:9092"
+Minio:
+  URL: http://192.168.64.2:9000
+  AccessKey: myminioadmin
+  SecretKey: minio-secret-key-change-me
+  Bucket: infinitechat
 
-Log:
-  Mode: console
-  Stat: false
-  Level: error
+Auth:
+  AccessSecret: "6J8v9C2gX5qR1tY7zUw3eD0fA4bK7hN2mP5lO9iI1jG6kL8nV4cB3yT0xQ"
+  AccessExpire: 1800
+  RefreshExpire: 604800
+
+Mail:
+  Host: smtp.qq.com
+  Port: 465
+  Username: 2354948791@qq.com
+  Password: "wjbqwoakckhqdihj"
+  FromName: INFINITECHAT
+  Subject: 注册验证码
+
+Register:
+  InitialBalance: 100000
+  RobotID: 123
+  DefaultAvatar: http://47.115.55.73:9000/infinitec-chat/default_avatar.png
+  DevPhoneCode: "123456"

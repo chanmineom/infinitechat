@@ -3,14 +3,54 @@
 
 package types
 
+type BalanceLogItem struct {
+	UserName string `json:"userName"`
+	Type     int32  `json:"type"`
+	Amount   string `json:"amount"`
+	Time     string `json:"time"`
+}
+
+type GetBalanceDetailReq struct {
+	UserId   int64 `path:"userId,optional" validate:"required" msg:"required=用户ID不能为空"`
+	PageNum  int32 `json:"pageNum,default=1" form:"pageNum,default=1"`
+	PageSize int32 `json:"pageSize,default=20,range=[1:100]" form:"pageSize,default=20,range=[1:100]"`
+}
+
+type GetBalanceDetailResp struct {
+	List        []BalanceLogItem `json:"list"`
+	Total       int64            `json:"total"`
+	PageSize    int64            `json:"pageSize"`
+	PageNum     int64            `json:"pageNum"`
+	Pages       int64            `json:"pages"`
+	HasNext     bool             `json:"hasNext"`
+	HasPrevious bool             `json:"hasPrevious"`
+}
+
+type GetUploadUrlReq struct {
+	FileName string `json:"fileName,optional" form:"fileName,optional" validate:"required" msg:"required=文件名不能为空"`
+}
+
+type GetUploadUrlResp struct {
+	UploadUrl   string `json:"uploadUrl"`
+	DownloadUrl string `json:"downloadUrl"`
+}
+
+type GetUserBalanceReq struct {
+	UserIdPathReq
+}
+
+type GetUserBalanceResp struct {
+	Balance string `json:"balance"`
+}
+
 type LoginCodeReq struct {
-	Account string `json:"account"`
-	Code    string `json:"code"`
+	Account string `json:"account" form:"account,optional" validate:"required" msg:"required=账号不能为空"`
+	Code    string `json:"code" form:"code,optional" validate:"required" msg:"required=验证码不能为空"`
 }
 
 type LoginPasswordReq struct {
-	Account  string `json:"account"`
-	Password string `json:"password"`
+	Account  string `json:"account" form:"account,optional" validate:"required" msg:"required=账号不能为空"`
+	Password string `json:"password" form:"password,optional" validate:"required" msg:"required=密码不能为空"`
 }
 
 type LoginResp struct {
@@ -25,14 +65,59 @@ type LoginResp struct {
 	WsServerUri  string `json:"wsServerUri"`
 }
 
-type RegisterReq struct {
-	Account         string `json:"account"`
-	Password        string `json:"password"`
-	ConfirmPassword string `json:"confirmPassword"`
-	Code            string `json:"code"`
-	Nickname        string `json:"nickname"`
+type RefreshTokenReq struct {
+	RefreshToken string `json:"refreshToken"`
+}
+
+type RegisterRequest struct {
+	Account         string `json:"account" form:"account,optional" validate:"required" msg:"required=账号不能为空"`
+	Password        string `json:"password" form:"password,optional" validate:"required" msg:"required=密码不能为空"`
+	ConfirmPassword string `json:"confirmPassword" form:"confirmPassword,optional" validate:"required" msg:"required=确认密码不能为空"`
+	Code            string `json:"code" form:"code,optional" validate:"required" msg:"required=验证码不能为空"`
+	Nickname        string `json:"nickname" form:"nickname,optional" validate:"required" msg:"required=昵称不能为空"`
+}
+
+type RegisterResp struct {
+	UserId       int64  `json:"userId"`
+	Account      string `json:"account"`
+	Nickname     string `json:"nickname"`
+	Avatar       string `json:"avatar"`
+	Gender       int32  `json:"gender"`
+	Description  string `json:"description"`
+	Token        string `json:"token"`
+	RefreshToken string `json:"refreshToken"`
+	WsServerUri  string `json:"wsServerUri"`
 }
 
 type SendCaptchaReq struct {
-	Account string `form:"account,optional" validate:"required,min=5,max=20" msg:""`
+	Account string `form:"account,optional" validate:"required,min=5,max=20" msg:"required=账号不能为空;min=账号长度在5到20之间;max=账号长度在5到20之间"`
+}
+
+type UpdateAvatarReq struct {
+	Uri    string `json:"uri" form:"uri,optional" validate:"required" msg:"required=uri不能为空"`
+	UserId int64  `json:"userId" form:"userId,optional" validate:"required" msg:"required=用户ID不能为空"`
+}
+
+type UpdatePasswordReq struct {
+	Account         string `json:"account" form:"account,optional" validate:"required" msg:"required=账号不能为空"`
+	Password        string `json:"password" form:"password,optional" validate:"required" msg:"required=密码不能为空"`
+	ConfirmPassword string `json:"confirmPassword" form:"confirmPassword,optional" validate:"required" msg:"required=确认密码不能为空"`
+	Code            string `json:"code" form:"code,optional" validate:"required" msg:"required=验证码不能为空"`
+}
+
+type UserIdPathReq struct {
+	UserId int64 `path:"userId,optional" validate:"required" msg:"required=用户ID不能为空"`
+}
+
+type UserIdReq struct {
+	UserId int64 `json:"userId,optional" form:"userId,optional" validate:"required" msg:"required=用户ID不能为空"`
+}
+
+type UserInfoResp struct {
+	UserId      int64  `json:"userId"`
+	Nickname    string `json:"nickname"`
+	Avatar      string `json:"avatar"`
+	Description string `json:"description"`
+	Account     string `json:"account"`
+	Gender      int64  `json:"gender"`
 }

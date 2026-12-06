@@ -12,6 +12,8 @@ import (
 	"time"
 
 	"github.com/zeromicro/go-zero/core/stores/builder"
+	"github.com/zeromicro/go-zero/core/stores/cache"
+	"github.com/zeromicro/go-zero/core/stores/sqlc"
 	"github.com/zeromicro/go-zero/core/stores/sqlx"
 	"github.com/zeromicro/go-zero/core/stringx"
 )
@@ -21,6 +23,8 @@ var (
 	balanceLogRows                = strings.Join(balanceLogFieldNames, ",")
 	balanceLogRowsExpectAutoSet   = strings.Join(stringx.Remove(balanceLogFieldNames, "`create_at`", "`create_time`", "`created_at`", "`update_at`", "`update_time`", "`updated_at`"), ",")
 	balanceLogRowsWithPlaceHolder = strings.Join(stringx.Remove(balanceLogFieldNames, "`balance_log_id`", "`create_at`", "`create_time`", "`created_at`", "`update_at`", "`update_time`", "`updated_at`"), "=?,") + "=?"
+
+	cacheBalanceLogBalanceLogIdPrefix = "cache:balanceLog:balanceLogId:"
 )
 
 type (
@@ -32,7 +36,7 @@ type (
 	}
 
 	defaultBalanceLogModel struct {
-		conn  sqlx.SqlConn
+		sqlc.CachedConn
 		table string
 	}
 
@@ -47,27 +51,33 @@ type (
 	}
 )
 
-func newBalanceLogModel(conn sqlx.SqlConn) *defaultBalanceLogModel {
+func newBalanceLogModel(conn sqlx.SqlConn, c cache.CacheConf, opts ...cache.Option) *defaultBalanceLogModel {
 	return &defaultBalanceLogModel{
-		conn:  conn,
-		table: "`balance_log`",
+		CachedConn: sqlc.NewConn(conn, c, opts...),
+		table:      "`balance_log`",
 	}
 }
 
 func (m *defaultBalanceLogModel) Delete(ctx context.Context, balanceLogId int64) error {
-	query := fmt.Sprintf("delete from %s where `balance_log_id` = ?", m.table)
-	_, err := m.conn.ExecCtx(ctx, query, balanceLogId)
+	balanceLogBalanceLogIdKey := fmt.Sprintf("%s%v", cacheBalanceLogBalanceLogIdPrefix, balanceLogId)
+	_, err := m.ExecCtx(ctx, func(ctx context.Context, conn sqlx.SqlConn) (result sql.Result, err error) {
+		query := fmt.Sprintf("delete from %s where `balance_log_id` = ?", m.table)
+		return conn.ExecCtx(ctx, query, balanceLogId)
+	}, balanceLogBalanceLogIdKey)
 	return err
 }
 
 func (m *defaultBalanceLogModel) FindOne(ctx context.Context, balanceLogId int64) (*BalanceLog, error) {
-	query := fmt.Sprintf("select %s from %s where `balance_log_id` = ? limit 1", balanceLogRows, m.table)
+	balanceLogBalanceLogIdKey := fmt.Sprintf("%s%v", cacheBalanceLogBalanceLogIdPrefix, balanceLogId)
 	var resp BalanceLog
-	err := m.conn.QueryRowCtx(ctx, &resp, query, balanceLogId)
+	err := m.QueryRowCtx(ctx, &resp, balanceLogBalanceLogIdKey, func(ctx context.Context, conn sqlx.SqlConn, v any) error {
+		query := fmt.Sprintf("select %s from %s where `balance_log_id` = ? limit 1", balanceLogRows, m.table)
+		return conn.QueryRowCtx(ctx, v, query, balanceLogId)
+	})
 	switch err {
 	case nil:
 		return &resp, nil
-	case sqlx.ErrNotFound:
+	case sqlc.ErrNotFound:
 		return nil, ErrNotFound
 	default:
 		return nil, err
@@ -75,15 +85,30 @@ func (m *defaultBalanceLogModel) FindOne(ctx context.Context, balanceLogId int64
 }
 
 func (m *defaultBalanceLogModel) Insert(ctx context.Context, data *BalanceLog) (sql.Result, error) {
-	query := fmt.Sprintf("insert into %s (%s) values (?, ?, ?, ?, ?, ?, ?)", m.table, balanceLogRowsExpectAutoSet)
-	ret, err := m.conn.ExecCtx(ctx, query, data.BalanceLogId, data.UserId, data.Amount, data.Type, data.RelatedId, data.CreatedTime, data.UpdatedTime)
+	balanceLogBalanceLogIdKey := fmt.Sprintf("%s%v", cacheBalanceLogBalanceLogIdPrefix, data.BalanceLogId)
+	ret, err := m.ExecCtx(ctx, func(ctx context.Context, conn sqlx.SqlConn) (result sql.Result, err error) {
+		query := fmt.Sprintf("insert into %s (%s) values (?, ?, ?, ?, ?, ?, ?)", m.table, balanceLogRowsExpectAutoSet)
+		return conn.ExecCtx(ctx, query, data.BalanceLogId, data.UserId, data.Amount, data.Type, data.RelatedId, data.CreatedTime, data.UpdatedTime)
+	}, balanceLogBalanceLogIdKey)
 	return ret, err
 }
 
 func (m *defaultBalanceLogModel) Update(ctx context.Context, data *BalanceLog) error {
-	query := fmt.Sprintf("update %s set %s where `balance_log_id` = ?", m.table, balanceLogRowsWithPlaceHolder)
-	_, err := m.conn.ExecCtx(ctx, query, data.UserId, data.Amount, data.Type, data.RelatedId, data.CreatedTime, data.UpdatedTime, data.BalanceLogId)
+	balanceLogBalanceLogIdKey := fmt.Sprintf("%s%v", cacheBalanceLogBalanceLogIdPrefix, data.BalanceLogId)
+	_, err := m.ExecCtx(ctx, func(ctx context.Context, conn sqlx.SqlConn) (result sql.Result, err error) {
+		query := fmt.Sprintf("update %s set %s where `balance_log_id` = ?", m.table, balanceLogRowsWithPlaceHolder)
+		return conn.ExecCtx(ctx, query, data.UserId, data.Amount, data.Type, data.RelatedId, data.CreatedTime, data.UpdatedTime, data.BalanceLogId)
+	}, balanceLogBalanceLogIdKey)
 	return err
+}
+
+func (m *defaultBalanceLogModel) formatPrimary(primary any) string {
+	return fmt.Sprintf("%s%v", cacheBalanceLogBalanceLogIdPrefix, primary)
+}
+
+func (m *defaultBalanceLogModel) queryPrimary(ctx context.Context, conn sqlx.SqlConn, v, primary any) error {
+	query := fmt.Sprintf("select %s from %s where `balance_log_id` = ? limit 1", balanceLogRows, m.table)
+	return conn.QueryRowCtx(ctx, v, query, primary)
 }
 
 func (m *defaultBalanceLogModel) tableName() string {

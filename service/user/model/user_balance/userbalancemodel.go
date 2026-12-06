@@ -1,6 +1,14 @@
 package user_balance
 
-import "github.com/zeromicro/go-zero/core/stores/sqlx"
+import (
+	"context"
+	"database/sql"
+	"fmt"
+
+	"github.com/chanmineom/infinitechat/common/txctx"
+	"github.com/zeromicro/go-zero/core/stores/cache"
+	"github.com/zeromicro/go-zero/core/stores/sqlx"
+)
 
 var _ UserBalanceModel = (*customUserBalanceModel)(nil)
 
@@ -9,7 +17,7 @@ type (
 	// and implement the added methods in customUserBalanceModel.
 	UserBalanceModel interface {
 		userBalanceModel
-		withSession(session sqlx.Session) UserBalanceModel
+		InsertTx(ctx context.Context, data *UserBalance) (sql.Result, error)
 	}
 
 	customUserBalanceModel struct {
@@ -18,12 +26,17 @@ type (
 )
 
 // NewUserBalanceModel returns a model for the database table.
-func NewUserBalanceModel(conn sqlx.SqlConn) UserBalanceModel {
+func NewUserBalanceModel(conn sqlx.SqlConn, c cache.CacheConf, opts ...cache.Option) UserBalanceModel {
 	return &customUserBalanceModel{
-		defaultUserBalanceModel: newUserBalanceModel(conn),
+		defaultUserBalanceModel: newUserBalanceModel(conn, c, opts...),
 	}
 }
 
-func (m *customUserBalanceModel) withSession(session sqlx.Session) UserBalanceModel {
-	return NewUserBalanceModel(sqlx.NewSqlConnFromSession(session))
+// 如果 ctx 中有事务 session 则走事务连接，否则走原来的 CachedConn
+func (m *customUserBalanceModel) InsertTx(ctx context.Context, data *UserBalance) (sql.Result, error) {
+	if session := txctx.Session(ctx); session != nil {
+		query := fmt.Sprintf("insert into %s (%s) values (?, ?, ?, ?)", m.table, userBalanceRowsExpectAutoSet)
+		return session.ExecCtx(ctx, query, data.UserId, data.Balance, data.CreatedTime, data.UpdatedTime)
+	}
+	return m.Insert(ctx, data)
 }
