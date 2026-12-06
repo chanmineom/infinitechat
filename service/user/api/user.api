@@ -180,6 +180,32 @@ type SendFriendRequestReq {
 	Msg           string `json:"msg,optional" validate:"required" msg:"required=申请信息不能为空"`
 }
 
+type GetApplyListReq {
+	UserId   int64 `path:"userId" validate:"required" msg:"required=用户ID不能为空"`
+	PageNum  int32 `json:"pageNum,default=1" form:"pageNum,default=1"`
+	PageSize int32 `json:"pageSize,default=20,range=[1:100]" form:"pageSize,default=20,range=[1:100]"`
+}
+
+type GetApplyListResp {
+	List        []ApplyItem `json:"list"`
+	Total       int64       `json:"total"`
+	PageSize    int64       `json:"pageSize"`
+	PageNum     int64       `json:"pageNum"`
+	Pages       int64       `json:"pages"`
+	HasNext     bool        `json:"hasNext"`
+	HasPrevious bool        `json:"hasPrevious"`
+}
+
+type ApplyItem {
+	UserId     string `json:"userId"`
+	Nickname   string `json:"nickname"`
+	Avatar     string `json:"avatar"`
+	Msg        string `json:"msg"`
+	Status     int64  `json:"status"`
+	Time       string `json:"time"`
+	IsReceiver int    `json:"isReceiver"`
+}
+
 @server (
 	prefix:  /api/user
 	group:   user
@@ -240,5 +266,8 @@ service user-api {
 
 	@handler sendFriendRequest
 	post /:userId/friend/:receiveUserId (SendFriendRequestReq) returns (bool)
+
+	@handler getApplyList
+	get /:userId/apply (GetApplyListReq) returns (GetApplyListResp)
 }
 

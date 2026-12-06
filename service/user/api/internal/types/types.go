@@ -3,6 +3,16 @@
 
 package types
 
+type ApplyItem struct {
+	UserId     string `json:"userId"`
+	Nickname   string `json:"nickname"`
+	Avatar     string `json:"avatar"`
+	Msg        string `json:"msg"`
+	Status     int64  `json:"status"`
+	Time       string `json:"time"`
+	IsReceiver int    `json:"isReceiver"`
+}
+
 type BalanceLogItem struct {
 	UserName string `json:"userName"`
 	Type     int32  `json:"type"`
@@ -29,6 +39,22 @@ type FriendItem struct {
 	Signature string `json:"signature"`
 	Status    int64  `json:"status"`
 	SessionId string `json:"sessionId"`
+}
+
+type GetApplyListReq struct {
+	UserId   int64 `path:"userId" validate:"required" msg:"required=用户ID不能为空"`
+	PageNum  int32 `json:"pageNum,default=1" form:"pageNum,default=1"`
+	PageSize int32 `json:"pageSize,default=20,range=[1:100]" form:"pageSize,default=20,range=[1:100]"`
+}
+
+type GetApplyListResp struct {
+	List        []ApplyItem `json:"list"`
+	Total       int64       `json:"total"`
+	PageSize    int64       `json:"pageSize"`
+	PageNum     int64       `json:"pageNum"`
+	Pages       int64       `json:"pages"`
+	HasNext     bool        `json:"hasNext"`
+	HasPrevious bool        `json:"hasPrevious"`
 }
 
 type GetBalanceDetailReq struct {

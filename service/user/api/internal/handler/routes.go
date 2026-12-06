@@ -19,6 +19,11 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 		[]rest.Route{
 			{
 				Method:  http.MethodGet,
+				Path:    "/:userId/apply",
+				Handler: contact.GetApplyListHandler(serverCtx),
+			},
+			{
+				Method:  http.MethodGet,
 				Path:    "/:userId/friend",
 				Handler: contact.GetFriendsHandler(serverCtx),
 			},
