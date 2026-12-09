@@ -78,6 +78,15 @@ type GetBalanceDetailResp struct {
 	HasPrevious bool             `json:"hasPrevious"`
 }
 
+type GetFriendDetailReq struct {
+	UserId   string `path:"userId"`
+	FriendId string `path:"friendId"`
+}
+
+type GetFriendDetailResp struct {
+	FriendDetail
+}
+
 type GetFriendsReq struct {
 	UserId   string `path:"userId"`
 	PageNum  int32  `form:"pageNum,default=1"`

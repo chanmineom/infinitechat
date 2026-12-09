@@ -1,0 +1,31 @@
+// Code scaffolded by goctl. Safe to edit.
+// goctl 1.10.2
+
+package contact
+
+import (
+	"net/http"
+
+	"github.com/chanmineom/infinitechat/service/user/api/internal/logic/contact"
+	"github.com/chanmineom/infinitechat/service/user/api/internal/svc"
+	"github.com/chanmineom/infinitechat/service/user/api/internal/types"
+	"github.com/zeromicro/go-zero/rest/httpx"
+)
+
+func GetFriendDetailHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		var req types.GetFriendDetailReq
+		if err := httpx.Parse(r, &req); err != nil {
+			httpx.ErrorCtx(r.Context(), w, err)
+			return
+		}
+
+		l := contact.NewGetFriendDetailLogic(r.Context(), svcCtx)
+		resp, err := l.GetFriendDetail(&req)
+		if err != nil {
+			httpx.ErrorCtx(r.Context(), w, err)
+		} else {
+			httpx.OkJsonCtx(r.Context(), w, resp)
+		}
+	}
+}

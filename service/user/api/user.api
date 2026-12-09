@@ -225,6 +225,15 @@ type ModifyFriendApplicationStatusReq {
 	ReceiveuserIds []string `json:"receiveuserIds" validate:"required" msg:"required=用户ID列表不能为空"`
 }
 
+type GetFriendDetailReq {
+	UserId   string `path:"userId"`
+	FriendId string `path:"friendId"`
+}
+
+type GetFriendDetailResp {
+	FriendDetail
+}
+
 @server (
 	prefix:  /api/user
 	group:   user
@@ -297,5 +306,8 @@ service user-api {
 
 	@handler modifyFriendApplicationStatus
 	post /:userId/application/:status (ModifyFriendApplicationStatusReq) returns (any)
+
+	@handler getFriendDetail
+	get /:userId/friend/:friendId (GetFriendDetailReq) returns (GetFriendDetailResp)
 }
 

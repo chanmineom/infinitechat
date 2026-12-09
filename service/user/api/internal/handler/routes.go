@@ -38,6 +38,11 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 				Handler: contact.GetFriendsHandler(serverCtx),
 			},
 			{
+				Method:  http.MethodGet,
+				Path:    "/:userId/friend/:friendId",
+				Handler: contact.GetFriendDetailHandler(serverCtx),
+			},
+			{
 				Method:  http.MethodPost,
 				Path:    "/:userId/friend/:receiveUserId",
 				Handler: contact.SendFriendRequestHandler(serverCtx),
