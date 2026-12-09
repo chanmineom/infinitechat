@@ -20,6 +20,11 @@ type BalanceLogItem struct {
 	Time     string `json:"time"`
 }
 
+type DeleteFriendReq struct {
+	UserId        string `path:"userId"`
+	ReceiveUserId string `path:"receiveUserId"`
+}
+
 type FriendDetail struct {
 	UserId    string `json:"userId"`
 	Nickname  string `json:"nickname"`
@@ -90,6 +95,14 @@ type GetFriendsResp struct {
 	HasPrevious bool         `json:"hasPrevious"`
 }
 
+type GetUnreadApplyCountReq struct {
+	UserIdPathReq
+}
+
+type GetUnreadApplyCountResp struct {
+	Count int64 `json:"count"`
+}
+
 type GetUploadUrlReq struct {
 	FileName string `json:"fileName,optional" form:"fileName,optional" validate:"required" msg:"required=文件名不能为空"`
 }
@@ -127,6 +140,12 @@ type LoginResp struct {
 	Token        string `json:"token"`
 	RefreshToken string `json:"refreshToken"`
 	WsServerUri  string `json:"wsServerUri"`
+}
+
+type ModifyFriendApplicationStatusReq struct {
+	UserId         string   `path:"userId"`
+	Status         string   `path:"status"`
+	ReceiveuserIds []string `json:"receiveuserIds" validate:"required" msg:"required=用户ID列表不能为空"`
 }
 
 type RefreshTokenReq struct {

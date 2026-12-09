@@ -2,6 +2,7 @@ package friend
 
 import (
 	"context"
+	"database/sql"
 	"fmt"
 
 	"github.com/chanmineom/infinitechat/common/txctx"
@@ -16,7 +17,10 @@ type (
 	// and implement the added methods in customFriendModel.
 	FriendModel interface {
 		friendModel
+		InsertTx(ctx context.Context, data *Friend) (sql.Result, error)
 		FindListByUserId(ctx context.Context, userId int64) ([]*Friend, error)
+		DeleteByBothDirectionsTx(ctx context.Context, userId, friendId int64) error
+		DeleteByBothDirections(ctx context.Context, userId, friendId int64) error
 	}
 
 	customFriendModel struct {
@@ -31,6 +35,15 @@ func NewFriendModel(conn sqlx.SqlConn, c cache.CacheConf, opts ...cache.Option) 
 	}
 }
 
+// 如果 ctx 中有事务 session 则走事务连接，否则走原来的 CachedConn
+func (m *customFriendModel) InsertTx(ctx context.Context, data *Friend) (sql.Result, error) {
+	if session := txctx.Session(ctx); session != nil {
+		query := fmt.Sprintf("insert into %s (%s) values (?, ?, ?, ?, ?)", m.table, friendRowsExpectAutoSet)
+		return session.ExecCtx(ctx, query, data.UserId, data.FriendId, data.Status, data.CreatedTime, data.UpdatedTime)
+	}
+	return m.Insert(ctx, data)
+}
+
 // 根据 userId 查询好友关系列表（不含已删除）
 func (m *customFriendModel) FindListByUserId(ctx context.Context, userId int64) ([]*Friend, error) {
 	var res []*Friend
@@ -43,4 +56,25 @@ func (m *customFriendModel) FindListByUserId(ctx context.Context, userId int64) 
 
 	err := m.CachedConn.QueryRowsNoCacheCtx(ctx, &res, query, userId)
 	return res, err
+}
+
+// 双向删除好友关系
+func (m *customFriendModel) DeleteByBothDirectionsTx(ctx context.Context, userId, friendId int64) error {
+	if session := txctx.Session(ctx); session != nil {
+		query := fmt.Sprintf("delete from %s where (`user_id` = ? and `friend_id` = ?) or (`user_id` = ? and `friend_id` = ?)", m.table)
+		_, err := session.ExecCtx(ctx, query, userId, friendId, friendId, userId)
+		return err
+	}
+	return m.DeleteByBothDirections(ctx, userId, friendId)
+}
+
+// 双向删除好友关系(非事务)
+func (m *customFriendModel) DeleteByBothDirections(ctx context.Context, userId, friendId int64) error {
+	key1 := fmt.Sprintf("%s%v:%v", cacheFriendUserIdFriendIdPrefix, userId, friendId)
+	key2 := fmt.Sprintf("%s%v:%v", cacheFriendUserIdFriendIdPrefix, friendId, userId)
+	_, err := m.ExecCtx(ctx, func(ctx context.Context, conn sqlx.SqlConn) (sql.Result, error) {
+		query := fmt.Sprintf("delete from %s where (`user_id` = ? and `friend_id` = ?) or (`user_id` = ? and `friend_id` = ?)", m.table)
+		return conn.ExecCtx(ctx, query, userId, friendId, friendId, userId)
+	}, key1, key2)
+	return err
 }

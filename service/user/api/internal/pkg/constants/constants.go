@@ -34,8 +34,12 @@ const (
 	SessionTypeRobot  = 2
 )
 
-// RedisWsServerHashKey 缓存 userId -> websocket uri 的映射。
-const RedisWsServerHashKey = "wsServerUri"
+// Session / relation status.
+const (
+	StatusOK       = 0
+	StatusDisabled = 1
+	UserRoleNormal = 2
+)
 
 // Friend status.
 const (
@@ -70,6 +74,12 @@ const (
 
 // FriendRequestExpirationMillis 为 24 小时。
 const FriendRequestExpirationMillis = 24 * 60 * 60 * 1000
+
+// RedisWsServerHashKey 缓存 userId -> websocket uri 的映射。
+const RedisWsServerHashKey = "wsServerUri"
+
+// FriendStatusCachePrefix 缓存发送消息的权限检查结果。
+const FriendStatusCachePrefix = "msg:validate:friend:status:"
 
 // AllKafkaTopics 列出用户服务发布或存储的所有 topic。
 func AllKafkaTopics() []string {

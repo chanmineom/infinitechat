@@ -17,8 +17,10 @@ import (
 	"github.com/chanmineom/infinitechat/service/user/model/apply_friend"
 	"github.com/chanmineom/infinitechat/service/user/model/balance_log"
 	"github.com/chanmineom/infinitechat/service/user/model/friend"
+	"github.com/chanmineom/infinitechat/service/user/model/session"
 	"github.com/chanmineom/infinitechat/service/user/model/user"
 	"github.com/chanmineom/infinitechat/service/user/model/user_balance"
+	"github.com/chanmineom/infinitechat/service/user/model/user_session"
 	"github.com/zeromicro/go-zero/core/logx"
 	"github.com/zeromicro/go-zero/core/stores/redis"
 	"github.com/zeromicro/go-zero/core/stores/sqlx"
@@ -35,6 +37,8 @@ type ServiceContext struct {
 	BalanceLogModel  balance_log.BalanceLogModel
 	FriendModel      friend.FriendModel
 	ApplyFriendModel apply_friend.ApplyFriendModel
+	SessionModel     session.SessionModel
+	UserSessionModel user_session.UserSessionModel
 
 	Tokens    *token.Manager
 	Mailer    *mailer.Mailer
@@ -53,6 +57,8 @@ func NewServiceContext(c config.Config) *ServiceContext {
 	balanceLogModel := balance_log.NewBalanceLogModel(conn, c.Cache)
 	friendModel := friend.NewFriendModel(conn, c.Cache)
 	applyFriendModel := apply_friend.NewApplyFriendModel(conn, c.Cache)
+	sessionModel := session.NewSessionModel(conn, c.Cache)
+	userSessionModel := user_session.NewUserSessionModel(conn, c.Cache)
 
 	accessTTL := time.Duration(c.Auth.AccessExpire) * time.Second
 	if accessTTL <= 0 {
@@ -97,6 +103,8 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		BalanceLogModel:  balanceLogModel,
 		FriendModel:      friendModel,
 		ApplyFriendModel: applyFriendModel,
+		SessionModel:     sessionModel,
+		UserSessionModel: userSessionModel,
 		Tokens:           token.New(c.Auth.AccessSecret, accessTTL),
 		Mailer:           mailer,
 		Storage:          store,

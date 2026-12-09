@@ -76,3 +76,29 @@ func findSessionID(ctx context.Context, c *svc.ServiceContext, userID, friendID 
 	}
 	return strconv.FormatInt(sessionID, 10)
 }
+
+// deleteSessionRecords 在事务内删除共享的单聊会话。
+func deleteSessionRecords(ctx context.Context, c *svc.ServiceContext, userID, friendID int64) {
+	const query = `SELECT us1.session_id FROM user_session us1
+		INNER JOIN user_session us2 ON us1.session_id = us2.session_id
+		INNER JOIN session s ON us1.session_id = s.session_id
+		WHERE us1.user_id = ? AND us2.user_id = ? AND s.type = 0`
+
+	var sessionIDs []int64
+	if err := c.DB.QueryRowsCtx(ctx, &sessionIDs, query, userID, friendID); err != nil {
+		return
+	}
+	for _, sid := range sessionIDs {
+		_, _ = c.DB.ExecCtx(ctx, "delete from `user_session` where `session_id` = ?", sid)
+		_, _ = c.DB.ExecCtx(ctx, "delete from `session` where `session_id` = ?", sid)
+	}
+}
+
+// evictFriendStatusCache 清除双方的发送消息权限缓存。
+func evictFriendStatusCache(ctx context.Context, c *svc.ServiceContext, userID, friendID int64) {
+	_ = ctx
+	_, _ = c.Redis.Del(
+		constants.FriendStatusCachePrefix+strconv.FormatInt(userID, 10)+":"+strconv.FormatInt(friendID, 10),
+		constants.FriendStatusCachePrefix+strconv.FormatInt(friendID, 10)+":"+strconv.FormatInt(userID, 10),
+	)
+}

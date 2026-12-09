@@ -206,6 +206,25 @@ type ApplyItem {
 	IsReceiver int    `json:"isReceiver"`
 }
 
+type GetUnreadApplyCountReq {
+	UserIdPathReq
+}
+
+type GetUnreadApplyCountResp {
+	Count int64 `json:"count"`
+}
+
+type DeleteFriendReq {
+	UserId        string `path:"userId"`
+	ReceiveUserId string `path:"receiveUserId"`
+}
+
+type ModifyFriendApplicationStatusReq {
+	UserId         string   `path:"userId"`
+	Status         string   `path:"status"`
+	ReceiveuserIds []string `json:"receiveuserIds" validate:"required" msg:"required=用户ID列表不能为空"`
+}
+
 @server (
 	prefix:  /api/user
 	group:   user
@@ -269,5 +288,14 @@ service user-api {
 
 	@handler getApplyList
 	get /:userId/apply (GetApplyListReq) returns (GetApplyListResp)
+
+	@handler getUnreadApplyCount
+	get /:userId/applyCount (GetUnreadApplyCountReq) returns (GetUnreadApplyCountResp)
+
+	@handler deleteFriend
+	delete /:userId/friend/:receiveUserId (DeleteFriendReq) returns (bool)
+
+	@handler modifyFriendApplicationStatus
+	post /:userId/application/:status (ModifyFriendApplicationStatusReq) returns (any)
 }
 

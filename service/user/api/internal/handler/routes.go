@@ -18,9 +18,19 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 	server.AddRoutes(
 		[]rest.Route{
 			{
+				Method:  http.MethodPost,
+				Path:    "/:userId/application/:status",
+				Handler: contact.ModifyFriendApplicationStatusHandler(serverCtx),
+			},
+			{
 				Method:  http.MethodGet,
 				Path:    "/:userId/apply",
 				Handler: contact.GetApplyListHandler(serverCtx),
+			},
+			{
+				Method:  http.MethodGet,
+				Path:    "/:userId/applyCount",
+				Handler: contact.GetUnreadApplyCountHandler(serverCtx),
 			},
 			{
 				Method:  http.MethodGet,
@@ -31,6 +41,11 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 				Method:  http.MethodPost,
 				Path:    "/:userId/friend/:receiveUserId",
 				Handler: contact.SendFriendRequestHandler(serverCtx),
+			},
+			{
+				Method:  http.MethodDelete,
+				Path:    "/:userId/friend/:receiveUserId",
+				Handler: contact.DeleteFriendHandler(serverCtx),
 			},
 			{
 				Method:  http.MethodGet,
