@@ -21,6 +21,7 @@ type (
 		FindListByUserId(ctx context.Context, userId int64) ([]*Friend, error)
 		DeleteByBothDirectionsTx(ctx context.Context, userId, friendId int64) error
 		DeleteByBothDirections(ctx context.Context, userId, friendId int64) error
+		UpdateStatusByUserIdFriendId(ctx context.Context, userId, friendId, status int64) error
 	}
 
 	customFriendModel struct {
@@ -76,5 +77,15 @@ func (m *customFriendModel) DeleteByBothDirections(ctx context.Context, userId, 
 		query := fmt.Sprintf("delete from %s where (`user_id` = ? and `friend_id` = ?) or (`user_id` = ? and `friend_id` = ?)", m.table)
 		return conn.ExecCtx(ctx, query, userId, friendId, friendId, userId)
 	}, key1, key2)
+	return err
+}
+
+// 按 userId+friendId 更新好友状态
+func (m *customFriendModel) UpdateStatusByUserIdFriendId(ctx context.Context, userId, friendId, status int64) error {
+	friendUserIdFriendIdKey := fmt.Sprintf("%s%v:%v", cacheFriendUserIdFriendIdPrefix, userId, friendId)
+	_, err := m.ExecCtx(ctx, func(ctx context.Context, conn sqlx.SqlConn) (sql.Result, error) {
+		query := fmt.Sprintf("update %s set `status` = ?, `updated_time` = now() where `user_id` = ? and `friend_id` = ?", m.table)
+		return conn.ExecCtx(ctx, query, status, userId, friendId)
+	}, friendUserIdFriendIdKey)
 	return err
 }

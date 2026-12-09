@@ -234,6 +234,32 @@ type GetFriendDetailResp {
 	FriendDetail
 }
 
+type BlockFriendReq {
+	UserId        string `path:"userId"`
+	ReceiveUserId string `path:"receiveUserId"`
+}
+
+type UnblockFriendReq {
+	UserId        string `path:"userId"`
+	ReceiveUserId string `path:"receiveUserId"`
+}
+
+// ============================ 群聊 ============================
+type CreateGroupReq {
+	CreatorId int64   `json:"creatorId" validate:"required" msg:"required=创建者ID不能为空"`
+	MemberIds []int64 `json:"memberIds" validate:"required" msg:"required=成员ID列表不能为空"`
+}
+
+type CreateGroupResp {
+	SessionId       string   `json:"sessionId"`
+	SessionName     string   `json:"sessionName"`
+	SessionType     string   `json:"sessionType"`
+	Avatar          string   `json:"avatar"`
+	CreatorId       string   `json:"creatorId"`
+	MembersCount    int      `json:"membersCount"`
+	FailedMemberIds []string `json:"failedMemberIds"`
+}
+
 @server (
 	prefix:  /api/user
 	group:   user
@@ -304,10 +330,26 @@ service user-api {
 	@handler deleteFriend
 	delete /:userId/friend/:receiveUserId (DeleteFriendReq) returns (bool)
 
+	@handler blockFriend
+	post /:userId/block/:receiveUserId (BlockFriendReq) returns (bool)
+
+	@handler unblockFriend
+	delete /:userId/block/:receiveUserId (UnblockFriendReq) returns (bool)
+
 	@handler modifyFriendApplicationStatus
 	post /:userId/application/:status (ModifyFriendApplicationStatusReq) returns (any)
 
 	@handler getFriendDetail
 	get /:userId/friend/:friendId (GetFriendDetailReq) returns (GetFriendDetailResp)
+}
+
+@server (
+	prefix:  /api/group
+	group:   group
+	timeout: 10s
+)
+service user-api {
+	@handler createGroup
+	post / (CreateGroupReq) returns (CreateGroupResp)
 }
 

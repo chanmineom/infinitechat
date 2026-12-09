@@ -20,6 +20,26 @@ type BalanceLogItem struct {
 	Time     string `json:"time"`
 }
 
+type BlockFriendReq struct {
+	UserId        string `path:"userId"`
+	ReceiveUserId string `path:"receiveUserId"`
+}
+
+type CreateGroupReq struct {
+	CreatorId int64   `json:"creatorId" validate:"required" msg:"required=创建者ID不能为空"`
+	MemberIds []int64 `json:"memberIds" validate:"required" msg:"required=成员ID列表不能为空"`
+}
+
+type CreateGroupResp struct {
+	SessionId       string   `json:"sessionId"`
+	SessionName     string   `json:"sessionName"`
+	SessionType     string   `json:"sessionType"`
+	Avatar          string   `json:"avatar"`
+	CreatorId       string   `json:"creatorId"`
+	MembersCount    int      `json:"membersCount"`
+	FailedMemberIds []string `json:"failedMemberIds"`
+}
+
 type DeleteFriendReq struct {
 	UserId        string `path:"userId"`
 	ReceiveUserId string `path:"receiveUserId"`
@@ -198,6 +218,11 @@ type SendFriendRequestReq struct {
 	UserId        string `path:"userId"`
 	ReceiveUserId string `path:"receiveUserId"`
 	Msg           string `json:"msg,optional" validate:"required" msg:"required=申请信息不能为空"`
+}
+
+type UnblockFriendReq struct {
+	UserId        string `path:"userId"`
+	ReceiveUserId string `path:"receiveUserId"`
 }
 
 type UpdateAvatarReq struct {

@@ -8,6 +8,7 @@ import (
 	"time"
 
 	contact "github.com/chanmineom/infinitechat/service/user/api/internal/handler/contact"
+	group "github.com/chanmineom/infinitechat/service/user/api/internal/handler/group"
 	user "github.com/chanmineom/infinitechat/service/user/api/internal/handler/user"
 	"github.com/chanmineom/infinitechat/service/user/api/internal/svc"
 
@@ -31,6 +32,16 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 				Method:  http.MethodGet,
 				Path:    "/:userId/applyCount",
 				Handler: contact.GetUnreadApplyCountHandler(serverCtx),
+			},
+			{
+				Method:  http.MethodPost,
+				Path:    "/:userId/block/:receiveUserId",
+				Handler: contact.BlockFriendHandler(serverCtx),
+			},
+			{
+				Method:  http.MethodDelete,
+				Path:    "/:userId/block/:receiveUserId",
+				Handler: contact.UnblockFriendHandler(serverCtx),
 			},
 			{
 				Method:  http.MethodGet,
@@ -59,6 +70,18 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 			},
 		},
 		rest.WithPrefix("/api/contact"),
+		rest.WithTimeout(10000*time.Millisecond),
+	)
+
+	server.AddRoutes(
+		[]rest.Route{
+			{
+				Method:  http.MethodPost,
+				Path:    "/",
+				Handler: group.CreateGroupHandler(serverCtx),
+			},
+		},
+		rest.WithPrefix("/api/group"),
 		rest.WithTimeout(10000*time.Millisecond),
 	)
 
