@@ -33,7 +33,7 @@ type CreateGroupReq struct {
 type CreateGroupResp struct {
 	SessionId       string   `json:"sessionId"`
 	SessionName     string   `json:"sessionName"`
-	SessionType     string   `json:"sessionType"`
+	SessionType     int      `json:"sessionType"`
 	Avatar          string   `json:"avatar"`
 	CreatorId       string   `json:"creatorId"`
 	MembersCount    int      `json:"membersCount"`

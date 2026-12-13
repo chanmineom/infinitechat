@@ -5,10 +5,16 @@ package group
 
 import (
 	"context"
+	"time"
 
 	"github.com/chanmineom/infinitechat/common/errorx"
+	"github.com/chanmineom/infinitechat/common/idgen"
+	"github.com/chanmineom/infinitechat/common/txctx"
+	"github.com/chanmineom/infinitechat/service/user/api/internal/pkg/constants"
 	"github.com/chanmineom/infinitechat/service/user/api/internal/svc"
 	"github.com/chanmineom/infinitechat/service/user/api/internal/types"
+	"github.com/chanmineom/infinitechat/service/user/model/session"
+	"github.com/chanmineom/infinitechat/service/user/model/user_session"
 
 	"github.com/zeromicro/go-zero/core/logx"
 )
@@ -41,7 +47,63 @@ func (l *CreateGroupLogic) CreateGroup(req *types.CreateGroupReq) (resp *types.C
 	}
 
 	var failedIDs []string
-	validIDs := 
+	validIDs := filterFriends(l.ctx, l.svcCtx, req.CreatorId, req.MemberIds, &failedIDs)
+	if len(validIDs) == 0 {
+		return nil, errorx.WithMsg(errorx.ErrOperation, "没有有效的好友可加入群聊")
+	}
 
-	return
+	sessionID := idgen.Next()
+	name := groupName(l.ctx, l.svcCtx, req.CreatorId, validIDs)
+	memberCount := len(validIDs) + 1
+	now := time.Now()
+
+	err = txctx.WithTransaction(l.ctx, l.svcCtx.DB, func(ctx context.Context) error {
+		if _, err := l.svcCtx.SessionModel.InsertTx(ctx, &session.Session{
+			SessionId:   sessionID,
+			Name:        name,
+			Type:        constants.SessionTypeGroup,
+			Status:      constants.StatusOK,
+			Avatar:      constants.DefaultGroupAvatar,
+			CreatedTime: now,
+			UpdatedTime: now,
+		}); err != nil {
+			return err
+		}
+
+		members := append([]int64{req.CreatorId}, validIDs...)
+		for i, uid := range members {
+			role := int64(constants.RoleGroupMember)
+			if i == 0 {
+				role = constants.RoleGroupOwner
+			}
+			if _, err := l.svcCtx.UserSessionModel.InsertTx(ctx, &user_session.UserSession{
+				UserId:      uid,
+				SessionId:   sessionID,
+				Role:        role,
+				Status:      constants.StatusOK,
+				CreatedTime: now,
+				UpdatedTime: now,
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+	if err != nil {
+		return nil, errorx.WithCause(errorx.ErrSystem, err)
+	}
+
+	for _, uid := range validIDs {
+		go l.svcCtx.Notifier.GroupNewSession(uid, sessionID, name, constants.DefaultGroupAvatar, req.CreatorId, memberCount)
+	}
+
+	return &types.CreateGroupResp{
+		SessionId:       formatID(sessionID),
+		SessionName:     name,
+		SessionType:     constants.SessionTypeGroup,
+		Avatar:          constants.DefaultGroupAvatar,
+		CreatorId:       formatID(req.CreatorId),
+		MembersCount:    memberCount,
+		FailedMemberIds: failedIDs,
+	}, nil
 }

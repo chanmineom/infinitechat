@@ -92,3 +92,13 @@ func AllKafkaTopics() []string {
 		KafkaFriendRequestExpirationTopic,
 	}
 }
+
+// Group roles.
+const (
+	RoleGroupOwner  = 0
+	RoleGroupAdmin  = 1
+	RoleGroupMember = 2
+)
+
+// DefaultGroupAvatar is used when creating a group.
+const DefaultGroupAvatar = "https://video.shanyangcode.com/image/default/A9C9C83CCCE043EC8253DB5D7545DCB4-6-2.png"
