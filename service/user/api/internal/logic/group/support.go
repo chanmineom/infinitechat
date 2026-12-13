@@ -8,7 +8,16 @@ import (
 	"github.com/chanmineom/infinitechat/service/user/api/internal/pkg/constants"
 	"github.com/chanmineom/infinitechat/service/user/api/internal/svc"
 	"github.com/chanmineom/infinitechat/service/user/model/session"
+	"github.com/chanmineom/infinitechat/service/user/model/user_session"
 )
+
+func parseSessionID(raw string) (int64, error) {
+	id, err := strconv.ParseInt(raw, 10, 64)
+	if err != nil || id <= 0 {
+		return 0, errorx.WithMsg(errorx.ErrParams, "会话ID格式错误")
+	}
+	return id, nil
+}
 
 func formatID(id int64) string {
 	return strconv.FormatInt(id, 10)
@@ -63,6 +72,15 @@ func mustGroup(ctx context.Context, c *svc.ServiceContext, sessionID int64) (*se
 		return nil, errorx.WithMsg(errorx.ErrParams, "该会话不是群聊")
 	}
 	return sess, nil
+}
+
+// mustMember 校验该用户是否属于该群组，并返回对应的关系记录。
+func mustMember(ctx context.Context, c *svc.ServiceContext, sessionID, userID int64) (*user_session.UserSession, error) {
+	us, err := c.UserSessionModel.FindOneByUserIdSessionId(ctx, userID, sessionID)
+	if err != nil {
+		return nil, errorx.WithMsg(errorx.ErrNoAuth, "您不在该群聊中")
+	}
+	return us, nil
 }
 
 // filterExistingMembers 移除已经加入该群组的用户。

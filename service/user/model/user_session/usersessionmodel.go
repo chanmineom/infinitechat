@@ -18,6 +18,8 @@ type (
 	UserSessionModel interface {
 		userSessionModel
 		InsertTx(ctx context.Context, data *UserSession) (sql.Result, error)
+		DeleteByUserIdSessionId(ctx context.Context, userId int64, sessionId int64) error
+		DeleteByUserIdSessionIdTx(ctx context.Context, userId int64, sessionId int64) error
 	}
 
 	customUserSessionModel struct {
@@ -39,4 +41,23 @@ func (m *customUserSessionModel) InsertTx(ctx context.Context, data *UserSession
 		return session.ExecCtx(ctx, query, data.UserId, data.SessionId, data.Role, data.Status)
 	}
 	return m.Insert(ctx, data)
+}
+
+func (m *customUserSessionModel) DeleteByUserIdSessionId(ctx context.Context, userId int64, sessionId int64) error {
+	userSessionKey := fmt.Sprintf("%s%v:%v", cacheUserSessionUserIdSessionIdPrefix, userId, sessionId)
+	_, err := m.ExecCtx(ctx, func(ctx context.Context, conn sqlx.SqlConn) (sql.Result, error) {
+		query := fmt.Sprintf("delete from %s where `user_id` = ? and `session_id` = ?", m.table)
+		return conn.ExecCtx(ctx, query, userId, sessionId)
+	}, userSessionKey)
+	return err
+}
+
+// DeleteTx 如果 ctx 中有事务 session 则走事务连接，否则走原来的 CachedConn
+func (m *customUserSessionModel) DeleteByUserIdSessionIdTx(ctx context.Context, userId int64, sessionId int64) error {
+	if session := txctx.Session(ctx); session != nil {
+		query := fmt.Sprintf("delete from %s where `user_id` = ? and `session_id` = ?", m.table)
+		_, err := session.ExecCtx(ctx, query, userId, sessionId)
+		return err
+	}
+	return m.DeleteByUserIdSessionId(ctx, userId, sessionId)
 }
