@@ -4,8 +4,10 @@ import (
 	"context"
 	"strconv"
 
+	"github.com/chanmineom/infinitechat/common/errorx"
 	"github.com/chanmineom/infinitechat/service/user/api/internal/pkg/constants"
 	"github.com/chanmineom/infinitechat/service/user/api/internal/svc"
+	"github.com/chanmineom/infinitechat/service/user/model/session"
 )
 
 func formatID(id int64) string {
@@ -46,4 +48,35 @@ func groupName(ctx context.Context, c *svc.ServiceContext, creatorID int64, memb
 		}
 	}
 	return name
+}
+
+// mustGroup 加载会话并校验其类型为群聊。
+func mustGroup(ctx context.Context, c *svc.ServiceContext, sessionID int64) (*session.Session, error) {
+	if sessionID <= 0 {
+		return nil, errorx.WithMsg(errorx.ErrParams, "会话ID不能为空")
+	}
+	sess, err := c.SessionModel.FindOne(ctx, sessionID)
+	if err != nil {
+		return nil, errorx.WithMsg(errorx.ErrNotFound, "群聊不存在或已解散")
+	}
+	if sess.Type != constants.SessionTypeGroup {
+		return nil, errorx.WithMsg(errorx.ErrParams, "该会话不是群聊")
+	}
+	return sess, nil
+}
+
+// filterExistingMembers 移除已经加入该群组的用户。
+func filterExistingMembers(ctx context.Context, c *svc.ServiceContext, sessionID int64, candidates []int64, failed *[]int64) []int64 {
+	valid := make([]int64, 0, len(candidates))
+	for _, id := range candidates {
+		us, err := c.UserSessionModel.FindOneByUserIdSessionId(ctx, id, sessionID)
+		if err == nil && us != nil {
+			if failed != nil {
+				*failed = append(*failed, id)
+			}
+			continue
+		}
+		valid = append(valid, id)
+	}
+	return valid
 }

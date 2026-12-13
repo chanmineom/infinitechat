@@ -260,6 +260,27 @@ type CreateGroupResp {
 	FailedMemberIds []string `json:"failedMemberIds"`
 }
 
+type InviteGroupReq {
+	SessionId  int64   `json:"sessionId" validate:"required" msg:"required=会话ID不能为空"`
+	InviterId  int64   `json:"inviterId" validate:"required" msg:"required=邀请者ID不能为空"`
+	InviteeIds []int64 `json:"inviteeIds" validate:"required" msg:"required=被邀请者ID列表不能为空"`
+}
+
+type InviteGroupResp {
+	SuccessIds []int64 `json:"successIds"`
+	FailedIds  []int64 `json:"failedIds"`
+}
+
+type KickGroupMembersReq {
+	SessionId  string  `json:"sessionId" validate:"required" msg:"required=会话ID不能为空"`
+	OperatorId int64   `json:"operatorId" validate:"required" msg:"required=操作者ID不能为空"`
+	MemberIds  []int64 `json:"memberIds" validate:"required" msg:"required=成员ID列表不能为空"`
+}
+
+type KickGroupMembersResp {
+	SuccessIds []string `json:"successIds"`
+}
+
 @server (
 	prefix:  /api/user
 	group:   user
@@ -351,5 +372,11 @@ service user-api {
 service user-api {
 	@handler createGroup
 	post / (CreateGroupReq) returns (CreateGroupResp)
+
+	@handler inviteGroup
+	post /invite (InviteGroupReq) returns (InviteGroupResp)
+
+	@handler kickGroupMembers
+	post /kick (KickGroupMembersReq) returns (KickGroupMembersResp)
 }
 

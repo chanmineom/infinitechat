@@ -80,6 +80,16 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 				Path:    "/",
 				Handler: group.CreateGroupHandler(serverCtx),
 			},
+			{
+				Method:  http.MethodPost,
+				Path:    "/invite",
+				Handler: group.InviteGroupHandler(serverCtx),
+			},
+			{
+				Method:  http.MethodPost,
+				Path:    "/kick",
+				Handler: group.KickGroupMembersHandler(serverCtx),
+			},
 		},
 		rest.WithPrefix("/api/group"),
 		rest.WithTimeout(10000*time.Millisecond),

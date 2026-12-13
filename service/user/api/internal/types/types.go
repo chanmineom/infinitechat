@@ -149,6 +149,27 @@ type GetUserBalanceResp struct {
 	Balance string `json:"balance"`
 }
 
+type InviteGroupReq struct {
+	SessionId  int64   `json:"sessionId" validate:"required" msg:"required=会话ID不能为空"`
+	InviterId  int64   `json:"inviterId" validate:"required" msg:"required=邀请者ID不能为空"`
+	InviteeIds []int64 `json:"inviteeIds" validate:"required" msg:"required=被邀请者ID列表不能为空"`
+}
+
+type InviteGroupResp struct {
+	SuccessIds []int64 `json:"successIds"`
+	FailedIds  []int64 `json:"failedIds"`
+}
+
+type KickGroupMembersReq struct {
+	SessionId  string  `json:"sessionId" validate:"required" msg:"required=会话ID不能为空"`
+	OperatorId int64   `json:"operatorId" validate:"required" msg:"required=操作者ID不能为空"`
+	MemberIds  []int64 `json:"memberIds" validate:"required" msg:"required=成员ID列表不能为空"`
+}
+
+type KickGroupMembersResp struct {
+	SuccessIds []string `json:"successIds"`
+}
+
 type LoginCodeReq struct {
 	Account string `json:"account" form:"account,optional" validate:"required" msg:"required=账号不能为空"`
 	Code    string `json:"code" form:"code,optional" validate:"required" msg:"required=验证码不能为空"`
