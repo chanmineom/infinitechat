@@ -45,6 +45,11 @@ type DeleteFriendReq struct {
 	ReceiveUserId string `path:"receiveUserId"`
 }
 
+type ExitGroupReq struct {
+	SessionId int64 `json:"sessionId" validate:"required" msg:"required=会话ID不能为空"`
+	UserId    int64 `json:"userId" validate:"required" msg:"required=用户ID不能为空"`
+}
+
 type FriendDetail struct {
 	UserId    string `json:"userId"`
 	Nickname  string `json:"nickname"`

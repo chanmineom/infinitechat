@@ -281,6 +281,11 @@ type KickGroupMembersResp {
 	SuccessIds []string `json:"successIds"`
 }
 
+type ExitGroupReq {
+	SessionId int64 `json:"sessionId" validate:"required" msg:"required=会话ID不能为空"`
+	UserId    int64 `json:"userId" validate:"required" msg:"required=用户ID不能为空"`
+}
+
 @server (
 	prefix:  /api/user
 	group:   user
@@ -378,5 +383,8 @@ service user-api {
 
 	@handler kickGroupMembers
 	post /kick (KickGroupMembersReq) returns (KickGroupMembersResp)
+
+	@handler exitGroup
+	post /exit (ExitGroupReq) returns (bool)
 }
 

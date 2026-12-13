@@ -82,6 +82,11 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 			},
 			{
 				Method:  http.MethodPost,
+				Path:    "/exit",
+				Handler: group.ExitGroupHandler(serverCtx),
+			},
+			{
+				Method:  http.MethodPost,
 				Path:    "/invite",
 				Handler: group.InviteGroupHandler(serverCtx),
 			},
