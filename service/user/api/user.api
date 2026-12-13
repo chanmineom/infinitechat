@@ -286,6 +286,29 @@ type ExitGroupReq {
 	UserId    int64 `json:"userId" validate:"required" msg:"required=用户ID不能为空"`
 }
 
+type GetGroupMembersReq {
+	SessionId int64 `path:"sessionId" validate:"required" msg:"required=会话ID不能为空"`
+	PageNum   int32 `json:"pageNum,default=1" form:"pageNum,default=1"`
+	PageSize  int32 `json:"pageSize,default=20,range=[1:100]" form:"pageSize,default=20,range=[1:100]"`
+}
+
+type GroupMemberItem {
+	UserId   string `json:"userId"`
+	Nickname string `json:"nickname"`
+	Avatar   string `json:"avatar"`
+	Role     int64  `json:"role"`
+}
+
+type GetGroupMembersResp {
+	List        []GroupMemberItem `json:"list"`
+	Total       int64             `json:"total"`
+	PageSize    int64             `json:"pageSize"`
+	PageNum     int64             `json:"pageNum"`
+	Pages       int64             `json:"pages"`
+	HasNext     bool              `json:"hasNext"`
+	HasPrevious bool              `json:"hasPrevious"`
+}
+
 @server (
 	prefix:  /api/user
 	group:   user
@@ -386,5 +409,8 @@ service user-api {
 
 	@handler exitGroup
 	post /exit (ExitGroupReq) returns (bool)
+
+	@handler getGroupMembers
+	get /:sessionId/members (GetGroupMembersReq) returns (GetGroupMembersResp)
 }
 

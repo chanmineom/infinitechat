@@ -129,6 +129,22 @@ type GetFriendsResp struct {
 	HasPrevious bool         `json:"hasPrevious"`
 }
 
+type GetGroupMembersReq struct {
+	SessionId int64 `path:"sessionId" validate:"required" msg:"required=会话ID不能为空"`
+	PageNum   int32 `json:"pageNum,default=1" form:"pageNum,default=1"`
+	PageSize  int32 `json:"pageSize,default=20,range=[1:100]" form:"pageSize,default=20,range=[1:100]"`
+}
+
+type GetGroupMembersResp struct {
+	List        []GroupMemberItem `json:"list"`
+	Total       int64             `json:"total"`
+	PageSize    int64             `json:"pageSize"`
+	PageNum     int64             `json:"pageNum"`
+	Pages       int64             `json:"pages"`
+	HasNext     bool              `json:"hasNext"`
+	HasPrevious bool              `json:"hasPrevious"`
+}
+
 type GetUnreadApplyCountReq struct {
 	UserIdPathReq
 }
@@ -152,6 +168,13 @@ type GetUserBalanceReq struct {
 
 type GetUserBalanceResp struct {
 	Balance string `json:"balance"`
+}
+
+type GroupMemberItem struct {
+	UserId   string `json:"userId"`
+	Nickname string `json:"nickname"`
+	Avatar   string `json:"avatar"`
+	Role     int64  `json:"role"`
 }
 
 type InviteGroupReq struct {
