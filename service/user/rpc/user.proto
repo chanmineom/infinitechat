@@ -1,0 +1,78 @@
+syntax = "proto3";
+
+package user;
+
+option go_package = "./user";
+
+message GetGroupMemberIdsReq {
+  int64 session_id = 1;
+}
+
+message GetGroupMemberIdsResp {
+  repeated int64 user_ids = 1;
+}
+
+message GetUserInfoReq {
+  int64 user_id = 1;
+}
+
+message GetUserInfoResp {
+  int64 user_id = 1;
+  string nickname = 2;
+  string avatar = 3;
+}
+
+message BatchGetUserInfosReq {
+  repeated int64 user_ids = 1;
+}
+
+message UserInfoItem {
+  int64 user_id = 1;
+  string nickname = 2;
+  string avatar = 3;
+}
+
+message BatchGetUserInfosResp {
+  repeated UserInfoItem users = 1;
+}
+
+message GetUserSessionRoleReq {
+  int64 session_id = 1;
+  int64 user_id = 2;
+}
+
+message GetUserSessionRoleResp {
+  int32 role = 1;
+}
+
+message ValidateSingleMessageReq {
+  int64 sender_id = 1;
+  int64 receiver_id = 2;
+  int64 session_id = 3;
+}
+
+message ValidateSingleMessageResp {
+  bool allowed = 1;
+  string reject_reason = 2;
+  int32 error_code = 3;
+}
+
+message ValidateGroupMessageReq {
+  int64 sender_id = 1;
+  int64 session_id = 2;
+}
+
+message ValidateGroupMessageResp {
+  bool allowed = 1;
+  string reject_reason = 2;
+  int32 error_code = 3;
+}
+
+service UserRpc {
+  rpc GetGroupMemberIds(GetGroupMemberIdsReq) returns (GetGroupMemberIdsResp);
+  rpc GetUserInfo(GetUserInfoReq) returns (GetUserInfoResp);
+  rpc BatchGetUserInfos(BatchGetUserInfosReq) returns (BatchGetUserInfosResp);
+  rpc GetUserSessionRole(GetUserSessionRoleReq) returns (GetUserSessionRoleResp);
+  rpc ValidateSingleMessage(ValidateSingleMessageReq) returns (ValidateSingleMessageResp);
+  rpc ValidateGroupMessage(ValidateGroupMessageReq) returns (ValidateGroupMessageResp);
+}

@@ -18,3 +18,8 @@ goctl model mysql ddl -src service/user/model/friend/friend.sql -dir service/use
 goctl model mysql ddl -src service/user/model/session/session.sql -dir service/user/model/session/ -style gozero -c
 goctl model mysql ddl -src service/user/model/user_session/user_session.sql -dir service/user/model/user_session/ -style gozero -c
 goctl model mysql ddl -src service/user/model/apply_friend/apply_friend.sql -dir service/user/model/apply_friend/ -style gozero -c
+
+goctl rpc protoc service/user/rpc/user.proto \
+  --go_out=service/user/rpc \
+  --go-grpc_out=service/user/rpc \
+  --zrpc_out=service/user/rpc

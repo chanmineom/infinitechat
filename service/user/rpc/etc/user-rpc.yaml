@@ -1,0 +1,23 @@
+Name: user.rpc
+ListenOn: 0.0.0.0:8105
+Etcd:
+  Hosts:
+    - 192.168.64.2:2379
+  Key: user.rpc
+
+DataSource: root:200307@tcp(192.168.64.2:3306)/infinitechat?charset=utf8mb4&parseTime=True&loc=Local
+
+UserRedis:
+  Host: 192.168.64.2:6379
+  Pass: ""
+  Type: node
+
+Cache:
+  - Host: 192.168.64.2:6379
+    Pass: ""
+    Type: node
+
+Log:
+  Mode: console
+  Level: info
+  Stat: false

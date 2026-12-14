@@ -20,6 +20,7 @@ type (
 		InsertTx(ctx context.Context, data *UserSession) (sql.Result, error)
 		DeleteByUserIdSessionId(ctx context.Context, userId int64, sessionId int64) error
 		DeleteByUserIdSessionIdTx(ctx context.Context, userId int64, sessionId int64) error
+		FindMemberIdsBySessionId(ctx context.Context, sessionId int64) ([]int64, error)
 	}
 
 	customUserSessionModel struct {
@@ -60,4 +61,24 @@ func (m *customUserSessionModel) DeleteByUserIdSessionIdTx(ctx context.Context, 
 		return err
 	}
 	return m.DeleteByUserIdSessionId(ctx, userId, sessionId)
+}
+
+func (m *customUserSessionModel) FindMemberIdsBySessionId(ctx context.Context, sessionId int64) ([]int64, error) {
+	query := fmt.Sprintf("select `user_id` from %s where `session_id` = ? and `status` = 0", m.table)
+
+	var members []struct {
+		UserId int64 `db:"user_id"`
+	}
+
+	err := m.QueryRowsNoCacheCtx(ctx, &members, query, sessionId)
+	if err != nil {
+		return nil, err
+	}
+
+	userIds := make([]int64, 0, len(members))
+	for _, m := range members {
+		userIds = append(userIds, m.UserId)
+	}
+
+	return userIds, nil
 }
