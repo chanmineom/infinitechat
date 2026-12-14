@@ -129,6 +129,14 @@ type GetFriendsResp struct {
 	HasPrevious bool         `json:"hasPrevious"`
 }
 
+type GetGroupMemberCountReq struct {
+	SessionId int64 `path:"sessionId" validate:"required" msg:"required=会话ID不能为空"`
+}
+
+type GetGroupMemberCountResp struct {
+	MemberCount int `json:"memberCount"`
+}
+
 type GetGroupMembersReq struct {
 	SessionId int64 `path:"sessionId" validate:"required" msg:"required=会话ID不能为空"`
 	PageNum   int32 `json:"pageNum,default=1" form:"pageNum,default=1"`

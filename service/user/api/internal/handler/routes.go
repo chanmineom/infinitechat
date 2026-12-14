@@ -82,6 +82,11 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 			},
 			{
 				Method:  http.MethodGet,
+				Path:    "/:sessionId/count",
+				Handler: group.GetGroupMemberCountHandler(serverCtx),
+			},
+			{
+				Method:  http.MethodGet,
 				Path:    "/:sessionId/members",
 				Handler: group.GetGroupMembersHandler(serverCtx),
 			},

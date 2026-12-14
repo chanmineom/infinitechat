@@ -335,6 +335,14 @@ type GetUserGroupsResp {
 	HasPrevious bool            `json:"hasPrevious"`
 }
 
+type GetGroupMemberCountReq {
+	SessionId int64 `path:"sessionId" validate:"required" msg:"required=会话ID不能为空"`
+}
+
+type GetGroupMemberCountResp {
+	MemberCount int `json:"memberCount"`
+}
+
 @server (
 	prefix:  /api/user
 	group:   user
@@ -441,5 +449,8 @@ service user-api {
 
 	@handler getUserGroups
 	get /user/:userId (GetUserGroupsReq) returns (GetUserGroupsResp)
+
+	@handler getGroupMemberCount
+	get /:sessionId/count (GetGroupMemberCountReq) returns (GetGroupMemberCountResp)
 }
 
