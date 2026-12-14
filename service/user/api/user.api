@@ -309,6 +309,32 @@ type GetGroupMembersResp {
 	HasPrevious bool              `json:"hasPrevious"`
 }
 
+type GetUserGroupsReq {
+	UserId   int64 `path:"userId" validate:"required" msg:"required=用户ID不能为空"`
+	PageNum  int32 `json:"pageNum,default=1" form:"pageNum,default=1"`
+	PageSize int32 `json:"pageSize,default=20,range=[1:100]" form:"pageSize,default=20,range=[1:100]"`
+}
+
+type UserGroupItem {
+	SessionId   string `json:"sessionId"`
+	SessionName string `json:"sessionName"`
+	Avatar      string `json:"avatar"`
+	CreatorId   string `json:"creatorId"`
+	Role        int64  `json:"role"`
+	MemberCount int    `json:"memberCount"`
+	CreatedTime string `json:"createdTime"`
+}
+
+type GetUserGroupsResp {
+	List        []UserGroupItem `json:"list"`
+	Total       int64           `json:"total"`
+	PageSize    int64           `json:"pageSize"`
+	PageNum     int64           `json:"pageNum"`
+	Pages       int64           `json:"pages"`
+	HasNext     bool            `json:"hasNext"`
+	HasPrevious bool            `json:"hasPrevious"`
+}
+
 @server (
 	prefix:  /api/user
 	group:   user
@@ -412,5 +438,8 @@ service user-api {
 
 	@handler getGroupMembers
 	get /:sessionId/members (GetGroupMembersReq) returns (GetGroupMembersResp)
+
+	@handler getUserGroups
+	get /user/:userId (GetUserGroupsReq) returns (GetUserGroupsResp)
 }
 

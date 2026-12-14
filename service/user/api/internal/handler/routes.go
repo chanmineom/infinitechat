@@ -100,6 +100,11 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 				Path:    "/kick",
 				Handler: group.KickGroupMembersHandler(serverCtx),
 			},
+			{
+				Method:  http.MethodGet,
+				Path:    "/user/:userId",
+				Handler: group.GetUserGroupsHandler(serverCtx),
+			},
 		},
 		rest.WithPrefix("/api/group"),
 		rest.WithTimeout(10000*time.Millisecond),

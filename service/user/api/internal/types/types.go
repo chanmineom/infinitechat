@@ -170,6 +170,22 @@ type GetUserBalanceResp struct {
 	Balance string `json:"balance"`
 }
 
+type GetUserGroupsReq struct {
+	UserId   int64 `path:"userId" validate:"required" msg:"required=用户ID不能为空"`
+	PageNum  int32 `json:"pageNum,default=1" form:"pageNum,default=1"`
+	PageSize int32 `json:"pageSize,default=20,range=[1:100]" form:"pageSize,default=20,range=[1:100]"`
+}
+
+type GetUserGroupsResp struct {
+	List        []UserGroupItem `json:"list"`
+	Total       int64           `json:"total"`
+	PageSize    int64           `json:"pageSize"`
+	PageNum     int64           `json:"pageNum"`
+	Pages       int64           `json:"pages"`
+	HasNext     bool            `json:"hasNext"`
+	HasPrevious bool            `json:"hasPrevious"`
+}
+
 type GroupMemberItem struct {
 	UserId   string `json:"userId"`
 	Nickname string `json:"nickname"`
@@ -284,6 +300,16 @@ type UpdatePasswordReq struct {
 	Password        string `json:"password" form:"password,optional" validate:"required" msg:"required=密码不能为空"`
 	ConfirmPassword string `json:"confirmPassword" form:"confirmPassword,optional" validate:"required" msg:"required=确认密码不能为空"`
 	Code            string `json:"code" form:"code,optional" validate:"required" msg:"required=验证码不能为空"`
+}
+
+type UserGroupItem struct {
+	SessionId   string `json:"sessionId"`
+	SessionName string `json:"sessionName"`
+	Avatar      string `json:"avatar"`
+	CreatorId   string `json:"creatorId"`
+	Role        int64  `json:"role"`
+	MemberCount int    `json:"memberCount"`
+	CreatedTime string `json:"createdTime"`
 }
 
 type UserIdPathReq struct {
