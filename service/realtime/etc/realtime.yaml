@@ -1,0 +1,35 @@
+Name: realtime
+Host: 0.0.0.0
+Port: 8102
+Timeout: 10000
+
+Redis:
+  Host: 192.168.64.2:6379
+  Pass: ""
+  Type: node
+
+WebSocket:
+  Port: 9101
+  Path: /ws/chat
+
+Kafka:
+  Brokers:
+    - 192.168.64.2:9092
+  MessageConsumerGroup: infinite-chat-push-group
+  NotificationConsumerGroup: system-notification-consumer-group
+
+Etcd:
+  Endpoints:
+    - 192.168.64.2:2379
+  Prefix: /services/realtimeservice
+  PublicIP: 127.0.0.1
+
+UserRpc:
+  Etcd:
+    Hosts:
+      - 192.168.64.2:2379
+    Key: user.rpc
+
+Log:
+  Mode: console
+  Level: info
