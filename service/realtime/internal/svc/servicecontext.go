@@ -27,7 +27,7 @@ type ServiceContext struct {
 
 	StorePusher             *kq.Pusher
 	MessagePusher           *kq.Pusher
-	MotificationStorePusher *kq.Pusher
+	NotificationStorePusher *kq.Pusher
 
 	EtcdClient *clientv3.Client
 	UserRpc    userrpc.UserRpc
@@ -62,7 +62,7 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		ChannelManager:          channelmgr.New(),
 		StorePusher:             store,
 		MessagePusher:           message,
-		MotificationStorePusher: notification,
+		NotificationStorePusher: notification,
 		EtcdClient:              etcdClient,
 		UserRpc:                 userrpc.NewUserRpc(zrpc.MustNewClient(c.UserRpc)),
 	}
