@@ -1,0 +1,138 @@
+syntax = "v1"
+
+info (
+	title: "离线服务"
+	desc:  "离线消息与系统通知"
+)
+
+// ============================ 离线消息 ============================
+type GetOfflineDataReq {
+	UserId int64 `form:"userId" validate:"required" msg:"required=用户ID不能为空"`
+}
+
+type OfflineDataItem {
+	Type           int32  `json:"type"`
+	SessionType    int32  `json:"sessionType"`
+	SessionId      int64  `json:"sessionId"`
+	SenderId       int64  `json:"senderId"`
+	Avatar         string `json:"avatar"`
+	Name           string `json:"name"`
+	LastMsgContent string `json:"lastMsgContent"`
+	LastMsgTime    string `json:"lastMsgTime"`
+	Count          int32  `json:"count"`
+}
+
+type OfflineMessagesReq {
+	SessionId          int64 `json:"sessionId"`
+	UnreadOfflineCount int32 `json:"unreadOfflineCount"`
+}
+
+type HistoryMessagesReq {
+	SessionId int64  `json:"sessionId"`
+	Time      string `json:"time"`
+}
+
+type MessageBody {
+	Content              string `json:"content"`
+	ReplyId              int64  `json:"replyId"`
+	RedPacketId          string `json:"redPacketId"`
+	RedPacketWrapperText string `json:"redPacketWrapperText"`
+}
+
+type OfflineHistoryMessageItem {
+	Type        int32       `json:"type"`
+	SenderId    int64       `json:"senderId"`
+	Avatar      string      `json:"avatar"`
+	Name        string      `json:"name"`
+	CreatedTime string      `json:"createdTime"`
+	Body        MessageBody `json:"body"`
+}
+
+// ============================ 系统通知 ============================
+type NotificationItem {
+	Id          int64  `json:"id"`
+	MessageId   string `json:"messageId"`
+	ReceiverId  int64  `json:"receiverId"`
+	Type        int64  `json:"type"`
+	Content     string `json:"content"`
+	IsRead      int64  `json:"isRead"`
+	CreatedTime string `json:"createdTime"`
+	UpdatedTime string `json:"updatedTime"`
+}
+
+type GetUnreadNotificationsReq {
+	UserId   int64 `path:"userId" validate:"required" msg:"required=用户ID不能为空"`
+	PageNum  int32 `form:"pageNum,default=1"`
+	PageSize int32 `form:"pageSize,default=20,range=[1:100]"`
+}
+
+type GetUnreadNotificationsResp {
+	List        []NotificationItem `json:"list"`
+	Total       int64              `json:"total"`
+	PageSize    int64              `json:"pageSize"`
+	PageNum     int64              `json:"pageNum"`
+	Pages       int64              `json:"pages"`
+	HasNext     bool               `json:"hasNext"`
+	HasPrevious bool               `json:"hasPrevious"`
+}
+
+type GetUnreadCountReq {
+	UserId int64 `path:"userId" validate:"required" msg:"required=用户ID不能为空"`
+}
+
+type GetUnreadCountResp {
+	Count int64 `json:"count"`
+}
+
+type MarkAsReadReq {
+	UserId         int64 `path:"userId" validate:"required" msg:"required=用户ID不能为空"`
+	NotificationId int64 `path:"notificationId" validate:"required" msg:"required=通知ID不能为空"`
+}
+
+type MarkAsReadBatchReq {
+	UserId          int64   `path:"userId" validate:"required" msg:"required=用户ID不能为空"`
+	NotificationIds []int64 `json:"notificationIds" validate:"required" msg:"required=通知ID不能为空"`
+}
+
+type MarkAllAsReadReq {
+	UserId int64 `path:"userId" validate:"required" msg:"required=用户ID不能为空"`
+}
+
+@server (
+	prefix:  /api/offline
+	group:   offlinedata
+	timeout: 10s
+)
+service offline-api {
+	@handler getOfflineData
+	get /data (GetOfflineDataReq) returns ([]OfflineDataItem)
+
+	@handler offlineMessages
+	post /messages (OfflineMessagesReq) returns ([]OfflineHistoryMessageItem)
+
+	@handler HistoricMessages
+	post /historical/messages (HistoryMessagesReq) returns ([]OfflineHistoryMessageItem)
+}
+
+@server (
+	prefix:  /api/offline/notification
+	group:   systemnotification
+	timeout: 10s
+)
+service offline-api {
+	@handler getUnreadNotifications
+	get /:userId/unread (GetUnreadNotificationsReq) returns (GetUnreadNotificationsResp)
+
+	@handler getUnreadCount
+	get /:userId/unread/count (GetUnreadCountReq) returns (GetUnreadCountResp)
+
+	@handler markAsRead
+	post /:userId/read/:notificationId (MarkAsReadReq) returns (bool)
+
+	@handler markAsReadBatch
+	post /:userId/read/batch (MarkAsReadBatchReq) returns (int32)
+
+	@handler markAllAsRead
+	post /:userId/read/all (MarkAllAsReadReq) returns (int32)
+}
+
