@@ -2,8 +2,10 @@ package balance_log
 
 import (
 	"context"
+	"database/sql"
 	"fmt"
 
+	"github.com/chanmineom/infinitechat/common/txctx"
 	"github.com/zeromicro/go-zero/core/stores/cache"
 	"github.com/zeromicro/go-zero/core/stores/sqlx"
 )
@@ -15,6 +17,7 @@ type (
 	// and implement the added methods in customBalanceLogModel.
 	BalanceLogModel interface {
 		balanceLogModel
+		InsertTx(ctx context.Context, data *BalanceLog) (sql.Result, error)
 		CountByUserId(ctx context.Context, userId int64) (int64, error)
 		FindPageByUserId(ctx context.Context, userId int64, pageNum, pageSize int) ([]*BalanceLog, error)
 	}
@@ -29,6 +32,15 @@ func NewBalanceLogModel(conn sqlx.SqlConn, c cache.CacheConf, opts ...cache.Opti
 	return &customBalanceLogModel{
 		defaultBalanceLogModel: newBalanceLogModel(conn, c, opts...),
 	}
+}
+
+// InsertTx 如果 ctx 中有事务 session 则走事务连接，否则走原来的 CachedConn
+func (m *customBalanceLogModel) InsertTx(ctx context.Context, data *BalanceLog) (sql.Result, error) {
+	if session := txctx.Session(ctx); session != nil {
+		query := fmt.Sprintf("insert into %s (%s) values (?, ?, ?, ?, ?, ?, ?)", m.table, balanceLogRowsExpectAutoSet)
+		return session.ExecCtx(ctx, query, data.BalanceLogId, data.UserId, data.Amount, data.Type, data.RelatedId, data.CreatedTime, data.UpdatedTime)
+	}
+	return m.Insert(ctx, data)
 }
 
 // CountByUserId 统计总数，用于分页计算

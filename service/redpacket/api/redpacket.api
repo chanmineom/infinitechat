@@ -1,0 +1,106 @@
+syntax = "v1"
+
+info (
+	title:   "红包服务"
+	desc:    "红包发送、领取、查询接口"
+	version: "1.0"
+)
+
+type RedPacketSendRequestBody {
+	RedPacketType        int32  `json:"redPacketType"`
+	TotalAmount          string `json:"totalAmount"`
+	TotalCount           int32  `json:"totalCount"`
+	RedPacketWrapperText string `json:"redPacketWrapperText`
+}
+
+type RedPacketSendReq {
+	SenderId        int64                    `json:"senderId"`
+	SessionId       int64                    `json:"sessionId"`
+	SessionType     int32                    `json:"sessionType"`
+	ReceiverId      *int64                   `json:"receiverId,optional"`
+	Type            int32                    `json:"type,optional"`
+	ClientMessageId string                   `json:"clientMessageId,optional"`
+	Body            RedPacketSendRequestBody `json:"body" validate:"required"`
+}
+
+type RedPacketSendResp {
+	RedPacketId int64 `json:"redPacketId"`
+	MessageId   int64 `json:"messageId"`
+}
+
+type RedPacketReceiveReq {
+	UserId      int64 `json:"userId"`
+	RedPacketId int64 `json:"redPacketId"`
+}
+
+type RedPacketReceiveResp {
+	Status  int    `json:"status"`
+	Message string `json:"message"`
+	Amount  string `json:"amount,optional"`
+}
+
+type GetRedPacketDetailReq {
+	RedPacketId int64 `form:"redPacketId"`
+	PageNum     int   `form:"pageNum,default=1"`
+	PageSize    int   `form:"pageSize,default=10"`
+}
+
+type RedPacketReceiveItem {
+	ReceiverId       int64  `json:"receiverId"`
+	ReceiverNickname string `json:"receiverNickname"`
+	ReceiverAvatar   string `json:"receiverAvatar"`
+	Amount           string `json:"amount"`
+	ReceivedAt       string `json:"receivedAt"`
+}
+
+type GetRedPacketDetailResp {
+	RedPacketId          int64                  `json:"redPacketId"`
+	SenderId             int64                  `json:"senderId"`
+	SenderNickname       string                 `json:"senderNickname"`
+	SenderAvatar         string                 `json:"senderAvatar"`
+	SessionId            int64                  `json:"sessionId"`
+	SessionType          int                    `json:"sessionType"`
+	RedPacketWrapperText string                 `json:"redPacketWrapperText"`
+	RedPacketType        int                    `json:"redPacketType"`
+	TotalAmount          string                 `json:"totalAmount"`
+	TotalCount           int                    `json:"totalCount"`
+	ReceivedCount        int                    `json:"receivedCount"`
+	ReceivedAmount       string                 `json:"receivedAmount"`
+	Status               int                    `json:"status"`
+	CreatedTime          string                 `json:"createdTime"`
+	ReceiveRecords       []RedPacketReceiveItem `json:"receiveRecords"`
+}
+
+type GetRedPacketBasicInfoReq {
+	RedPacketId int64 `form:"redPacketId"`
+}
+
+type GetRedPacketBasicInfoResp {
+	RedPacketId    int64  `json:"redPacketId"`
+	RedPacketType  int    `json:"redPacketType"`
+	TotalAmount    string `json:"totalAmount"`
+	TotalCount     int    `json:"totalCount"`
+	ReceivedCount  int    `json:"receivedCount"`
+	ReceivedAmount string `json:"receivedAmount"`
+	Status         int    `json:"status"`
+	CreatedTime    string `json:"createdTime"`
+}
+
+@server (
+	prefix:  /api/chat/redPacket
+	timeout: 10000ms
+)
+service redpacket-api {
+	@handler SendRedPacket
+	post /send (RedPacketSendReq) returns (RedPacketSendResp)
+
+	@handler ReceiveRedPacket
+	post /receive (RedPacketReceiveReq) returns (RedPacketReceiveResp)
+
+	@handler GetRedPacketDetail
+	get / (GetRedPacketDetailReq) returns (GetRedPacketDetailResp)
+
+	@handler GetRedPacketBasicInfo
+	get /basic (GetRedPacketBasicInfoReq) returns (GetRedPacketBasicInfoResp)
+}
+

@@ -10,6 +10,7 @@ cd "$(dirname "$0")/.."
 echo "== HTTP =="
 goctl api go --api service/user/api/user.api --dir service/user/api
 goctl api go --api service/offline/api/offline.api --dir service/offline/api
+goctl api go --api service/redpacket/api/redpacket.api --dir service/redpacket/api
 
 
 goctl model mysql ddl -src service/user/model/user/user.sql -dir service/user/model/user/ -style gozero -c
@@ -22,6 +23,9 @@ goctl model mysql ddl -src service/user/model/apply_friend/apply_friend.sql -dir
 
 goctl model mysql ddl -src service/offline/model/message/message.sql -dir service/offline/model/message/ -style gozero -c
 goctl model mysql ddl -src service/offline/model/system_notification/system_notification.sql -dir service/offline/model/system_notification/ -style gozero -c
+
+goctl model mysql ddl -src service/redpacket/model/red_packet/red_packet.sql -dir service/redpacket/model/red_packet/ -style gozero -c
+goctl model mysql ddl -src service/redpacket/model/red_packet_receive/red_packet_receive.sql -dir service/redpacket/model/red_packet_receive/ -style gozero -c
 
 goctl rpc protoc service/user/rpc/user.proto \
   --go_out=service/user/rpc \

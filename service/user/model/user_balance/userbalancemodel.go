@@ -18,6 +18,8 @@ type (
 	UserBalanceModel interface {
 		userBalanceModel
 		InsertTx(ctx context.Context, data *UserBalance) (sql.Result, error)
+		AddBalance(ctx context.Context, userId, amount int64) error
+		DeductBalance(ctx context.Context, userId, amount int64) (int64, error)
 	}
 
 	customUserBalanceModel struct {
@@ -39,4 +41,42 @@ func (m *customUserBalanceModel) InsertTx(ctx context.Context, data *UserBalance
 		return session.ExecCtx(ctx, query, data.UserId, data.Balance, data.CreatedTime, data.UpdatedTime)
 	}
 	return m.Insert(ctx, data)
+}
+
+// 增加余额
+func (m *customUserBalanceModel) AddBalance(ctx context.Context, userId, amount int64) error {
+	query := fmt.Sprintf(
+		"UPDATE %s SET `balance` = `balance` + ?, `updated_time` = NOW() WHERE `user_id` = ?",
+		m.table,
+	)
+	if session := txctx.Session(ctx); session != nil {
+		_, err := session.ExecCtx(ctx, query, amount, userId)
+		return err
+	}
+	key := fmt.Sprintf("%s%v", cacheUserBalanceUserIdPrefix, userId)
+	_, err := m.ExecCtx(ctx, func(ctx context.Context, conn sqlx.SqlConn) (sql.Result, error) {
+		return conn.ExecCtx(ctx, query, amount, userId)
+	}, key)
+	return err
+}
+
+// 扣减余额，返回受影响行数（0 表示余额不足）
+func (m *customUserBalanceModel) DeductBalance(ctx context.Context, userId, amount int64) (int64, error) {
+	query := fmt.Sprintf("UPDATE %s SET `balance` = `balance` - ?, `updated_time` = NOW() WHERE `user_id` = ? AND `balance` >= ?", m.table)
+	if session := txctx.Session(ctx); session != nil {
+		result, err := session.ExecCtx(ctx, query, amount, userId, amount)
+		if err != nil {
+			return 0, err
+		}
+		return result.RowsAffected()
+	}
+	// 非事务时需要清除缓存
+	key := fmt.Sprintf("%s%v", cacheUserBalanceUserIdPrefix, userId)
+	result, err := m.ExecCtx(ctx, func(ctx context.Context, conn sqlx.SqlConn) (sql.Result, error) {
+		return conn.ExecCtx(ctx, query, amount, userId, amount)
+	}, key)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
 }

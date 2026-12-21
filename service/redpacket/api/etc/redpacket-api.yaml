@@ -1,0 +1,42 @@
+Name: redpacket-api
+Host: 0.0.0.0
+Port: 8103
+Timeout: 10000
+
+Log:
+  Mode: console
+  Encoding: plain
+  Level: info
+
+DataSource: root:200307@tcp(192.168.64.2:3306)/infinitechat?charset=utf8mb4&parseTime=True&loc=Local
+
+Redis:
+  Host: 192.168.64.2:6379
+  Pass: ""
+  Type: node
+
+Cache:
+  - Host: 192.168.64.2:6379
+    Pass: ""
+    Type: node
+
+Etcd:
+  Endpoints:
+    - 192.168.64.2:2379
+  RegisterKey: /services/redpacket.api
+  PublicIP: 127.0.0.1
+
+Kafka:
+  Brokers:
+    - 192.168.64.2:9092
+
+UserRpc:
+  Etcd:
+    Hosts:
+      - 192.168.64.2:2379
+    Key: user.rpc
+
+ExpirationDispatcher:
+  BatchSize: 500
+  MaxBatchesPerTick: 5
+  TimeBudgetMs: 5000
