@@ -37,6 +37,6 @@ UserRpc:
     Key: user.rpc
 
 ExpirationDispatcher:
-  BatchSize: 500
-  MaxBatchesPerTick: 5
-  TimeBudgetMs: 5000
+  BatchSize: 500 # 每批最多扫描的红包数量
+  MaxBatchesPerTick: 5 # 每轮最多处理的批次数
+  TimeBudgetMs: 5000 # 5s，单词扫描的最大时间预算(毫秒)，给分布式锁留余量
