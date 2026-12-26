@@ -217,6 +217,11 @@ func validate(c *svc.ServiceContext, req *types.MessageRequest) *validationResul
 				code:    resp.ErrorCode,
 			}
 		}
+		return &validationResult{
+			allowed: resp.Allowed,
+			reason:  resp.RejectReason,
+			code:    resp.ErrorCode,
+		}
 
 	case rtc.SessionTypeRobot:
 		return nil

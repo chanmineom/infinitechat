@@ -1,0 +1,66 @@
+Name: gateway
+Host: 0.0.0.0
+Port: 10010
+
+Log:
+  Mode: console
+  Encoding: plain
+  Level: info
+
+Redis:
+  Host: 192.168.64.2:6379
+  Pass: ""
+  Type: node
+
+Etcd:
+  Endpoints:
+    - 192.168.64.2:2379
+
+Auth:
+  WhiteList:
+    - "/api/user/sendCaptcha"
+    - "/api/user/register"
+    - "/api/user/loginPassword"
+    - "/api/user/loginCode"
+    - "/api/user/auth/refresh"
+
+Cors:
+  AllowedOrigins:
+    - "http://localhost:10010"
+  AllowedMethods:
+    - "GET"
+    - "POST"
+    - "PUT"
+    - "DELETE"
+    - "PATCH"
+    - "OPTIONS"
+  AllowedHeaders: "*"
+  AllowCredentials: true
+  MaxAge: 36000
+
+Routes:
+  - Id: UserService
+    Upstream: "etcd:///services/user.api"
+    Prefixes:
+      - "/api/user"
+      - "/api/contact"
+      - "/api/group"
+
+  - Id: OfflineDataService
+    Upstream: "etcd:///services/offline.api"
+    Prefixes:
+      - "/api/offline"
+
+  - Id: RedPacketService
+    Upstream: "etcd:///services/redpacket.api"
+    Prefixes:
+      - "/api/chat/redPacket"
+
+  - Id: AiService
+    Upstream: "http://localhost:8886"
+    Prefixes:
+      - "/api/ai"
+
+Timeout:
+  Connect: 60000
+  Response: 60000
