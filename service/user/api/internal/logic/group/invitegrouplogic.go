@@ -45,6 +45,9 @@ func (l *InviteGroupLogic) InviteGroup(req *types.InviteGroupReq) (resp *types.I
 	if err != nil {
 		return nil, err
 	}
+	if _, err := mustMember(l.ctx, l.svcCtx, req.SessionId, req.InviterId); err != nil {
+		return nil, err
+	}
 
 	validIDs := filterFriends(l.ctx, l.svcCtx, req.InviterId, req.InviteeIds, nil)
 	var failedIDs []int64

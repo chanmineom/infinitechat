@@ -3,6 +3,7 @@ package friend
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 
 	"github.com/chanmineom/infinitechat/common/txctx"
@@ -22,6 +23,7 @@ type (
 		DeleteByBothDirectionsTx(ctx context.Context, userId, friendId int64) error
 		DeleteByBothDirections(ctx context.Context, userId, friendId int64) error
 		UpdateStatusByUserIdFriendId(ctx context.Context, userId, friendId, status int64) error
+		FindOneByUserIdFriendIdNoCache(ctx context.Context, userId int64, friendId int64) (*Friend, error)
 	}
 
 	customFriendModel struct {
@@ -88,4 +90,17 @@ func (m *customFriendModel) UpdateStatusByUserIdFriendId(ctx context.Context, us
 		return conn.ExecCtx(ctx, query, status, userId, friendId)
 	}, friendUserIdFriendIdKey)
 	return err
+}
+
+// FindOneByUserIdFriendIdNoCache 直接查库，绕过缓存（用于刚写入好友关系后的立即校验）。
+func (m *customFriendModel) FindOneByUserIdFriendIdNoCache(ctx context.Context, userId int64, friendId int64) (*Friend, error) {
+	var resp Friend
+	query := fmt.Sprintf("select %s from %s where `user_id` = ? and `friend_id` = ? limit 1", friendRows, m.table)
+	if err := m.QueryRowNoCacheCtx(ctx, &resp, query, userId, friendId); err != nil {
+		if errors.Is(err, sqlx.ErrNotFound) {
+			return nil, ErrNotFound
+		}
+		return nil, err
+	}
+	return &resp, nil
 }

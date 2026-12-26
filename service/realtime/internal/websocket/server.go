@@ -212,9 +212,9 @@ func validate(c *svc.ServiceContext, req *types.MessageRequest) *validationResul
 		if err != nil {
 			logx.Errorf("realtime: validate group message: %v", err)
 			return &validationResult{
-				allowed: resp.Allowed,
-				reason:  resp.RejectReason,
-				code:    resp.ErrorCode,
+				allowed: false,
+				reason:  "消息校验服务暂时不可用",
+				code:    rtc.ErrorCodeServiceUnavail,
 			}
 		}
 		return &validationResult{

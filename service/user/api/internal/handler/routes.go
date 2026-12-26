@@ -81,6 +81,21 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 				Handler: group.CreateGroupHandler(serverCtx),
 			},
 			{
+				Method:  http.MethodPost,
+				Path:    "/update",
+				Handler: group.UpdateGroupHandler(serverCtx),
+			},
+			{
+				Method:  http.MethodPost,
+				Path:    "/transfer",
+				Handler: group.TransferGroupHandler(serverCtx),
+			},
+			{
+				Method:  http.MethodPost,
+				Path:    "/dissolve",
+				Handler: group.DissolveGroupHandler(serverCtx),
+			},
+			{
 				Method:  http.MethodGet,
 				Path:    "/:sessionId/count",
 				Handler: group.GetGroupMemberCountHandler(serverCtx),
@@ -171,6 +186,11 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 				Method:  http.MethodPost,
 				Path:    "/update/avatar",
 				Handler: user.UpdateAvatarHandler(serverCtx),
+			},
+			{
+				Method:  http.MethodPost,
+				Path:    "/update/profile",
+				Handler: user.UpdateProfileHandler(serverCtx),
 			},
 			{
 				Method:  http.MethodPost,

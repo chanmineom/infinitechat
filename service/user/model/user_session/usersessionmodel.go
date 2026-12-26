@@ -21,6 +21,7 @@ type (
 		DeleteByUserIdSessionId(ctx context.Context, userId int64, sessionId int64) error
 		DeleteByUserIdSessionIdTx(ctx context.Context, userId int64, sessionId int64) error
 		FindMemberIdsBySessionId(ctx context.Context, sessionId int64) ([]int64, error)
+		UpdateRoleByUserIdSessionId(ctx context.Context, userId int64, sessionId int64, role int64) error
 	}
 
 	customUserSessionModel struct {
@@ -61,6 +62,15 @@ func (m *customUserSessionModel) DeleteByUserIdSessionIdTx(ctx context.Context, 
 		return err
 	}
 	return m.DeleteByUserIdSessionId(ctx, userId, sessionId)
+}
+
+func (m *customUserSessionModel) UpdateRoleByUserIdSessionId(ctx context.Context, userId int64, sessionId int64, role int64) error {
+	userSessionKey := fmt.Sprintf("%s%v:%v", cacheUserSessionUserIdSessionIdPrefix, userId, sessionId)
+	_, err := m.ExecCtx(ctx, func(ctx context.Context, conn sqlx.SqlConn) (sql.Result, error) {
+		query := fmt.Sprintf("update %s set `role` = ? where `user_id` = ? and `session_id` = ?", m.table)
+		return conn.ExecCtx(ctx, query, role, userId, sessionId)
+	}, userSessionKey)
+	return err
 }
 
 func (m *customUserSessionModel) FindMemberIdsBySessionId(ctx context.Context, sessionId int64) ([]int64, error) {

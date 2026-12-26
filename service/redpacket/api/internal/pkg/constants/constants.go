@@ -59,10 +59,10 @@ const (
 	BalanceLogTypeRefund  = 2
 )
 
-// Session types (kept as in the legacy contract).
+// Session types: aligned with realtime/user service (0 = single, 1 = group).
 const (
-	SessionTypeGroup  = 0
-	SessionTypeSingle = 1
+	SessionTypeSingle = 0
+	SessionTypeGroup  = 1
 )
 
 // Redis keys.

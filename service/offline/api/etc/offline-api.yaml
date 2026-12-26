@@ -35,7 +35,7 @@ Kafka:
 UserRpc:
   Etcd:
     Hosts:
-      - localhost:2379
+      - 192.168.64.2:2379
     Key: user.rpc
 
 Canal:

@@ -1,0 +1,31 @@
+// Code scaffolded by goctl. Safe to edit.
+// goctl 1.10.2
+
+package group
+
+import (
+	"net/http"
+
+	"github.com/chanmineom/infinitechat/service/user/api/internal/logic/group"
+	"github.com/chanmineom/infinitechat/service/user/api/internal/svc"
+	"github.com/chanmineom/infinitechat/service/user/api/internal/types"
+	"github.com/zeromicro/go-zero/rest/httpx"
+)
+
+func TransferGroupHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		var req types.TransferGroupReq
+		if err := httpx.Parse(r, &req); err != nil {
+			httpx.ErrorCtx(r.Context(), w, err)
+			return
+		}
+
+		l := group.NewTransferGroupLogic(r.Context(), svcCtx)
+		resp, err := l.TransferGroup(&req)
+		if err != nil {
+			httpx.ErrorCtx(r.Context(), w, err)
+		} else {
+			httpx.OkJsonCtx(r.Context(), w, resp)
+		}
+	}
+}

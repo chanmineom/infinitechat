@@ -22,6 +22,7 @@ type (
 		InsertTx(ctx context.Context, data *User) (sql.Result, error)
 		UpdatePasswordByUserId(ctx context.Context, data *User) error
 		UpdateAvatarByUserId(ctx context.Context, id int64, uri string) error
+		UpdateProfileByUserId(ctx context.Context, id int64, nickname, description string, gender int64) error
 	}
 
 	customUserModel struct {
@@ -61,6 +62,16 @@ func (m *customUserModel) UpdateAvatarByUserId(ctx context.Context, id int64, ur
 	_, err := m.ExecCtx(ctx, func(ctx context.Context, conn sqlx.SqlConn) (sql.Result, error) {
 		query := "UPDATE `user` SET `avatar` = ? WHERE `user_id` = ?"
 		return conn.ExecCtx(ctx, query, uri, id)
+	}, userIDKey)
+	return err
+}
+
+func (m *customUserModel) UpdateProfileByUserId(ctx context.Context, id int64, nickname, description string, gender int64) error {
+	userIDKey := cacheUserUserIdPrefix + strconv.FormatInt(id, 10)
+	desc := sql.NullString{String: description, Valid: description != ""}
+	_, err := m.ExecCtx(ctx, func(ctx context.Context, conn sqlx.SqlConn) (sql.Result, error) {
+		query := "UPDATE `user` SET `nickname` = ?, `description` = ?, `gender` = ? WHERE `user_id` = ?"
+		return conn.ExecCtx(ctx, query, nickname, desc, gender, id)
 	}, userIDKey)
 	return err
 }

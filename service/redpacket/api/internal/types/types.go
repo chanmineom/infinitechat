@@ -75,7 +75,7 @@ type RedPacketSendRequestBody struct {
 	RedPacketType        int32  `json:"redPacketType"`
 	TotalAmount          string `json:"totalAmount"`
 	TotalCount           int32  `json:"totalCount"`
-	RedPacketWrapperText string `json:"redPacketWrapperText`
+	RedPacketWrapperText string `json:"redPacketWrapperText"`
 }
 
 type RedPacketSendResp struct {

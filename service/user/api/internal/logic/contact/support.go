@@ -63,7 +63,7 @@ func findSessionID(ctx context.Context, c *svc.ServiceContext, userID, friendID 
 		FROM
 			user_session us1
 			INNER JOIN user_session us2 ON us1.session_id = us2.session_id
-			INNER JOIN SESSION s ON us1.session_id = s.session_id
+			INNER JOIN session s ON us1.session_id = s.session_id
 		WHERE
 			us1.user_id = ?
 			AND us2.user_id = ?

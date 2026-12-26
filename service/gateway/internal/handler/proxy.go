@@ -2,6 +2,7 @@ package handler
 
 import (
 	"fmt"
+	"net"
 	"net/http"
 	"net/http/httputil"
 	"net/url"
@@ -45,7 +46,10 @@ func NewRouter(routes []config.RouteConf, timeout config.TimeoutConf, etcdCli *c
 
 func buildRoute(rc config.RouteConf, timeout config.TimeoutConf, etcdCli *clientv3.Client) (*Route, error) {
 	transport := &http.Transport{
-		ResponseHeaderTimeout: time.Duration(timeout.Response),
+		DialContext: (&net.Dialer{
+			Timeout: time.Duration(timeout.Connect) * time.Millisecond,
+		}).DialContext,
+		ResponseHeaderTimeout: time.Duration(timeout.Response) * time.Millisecond,
 		IdleConnTimeout:       90 * time.Second,
 		MaxIdleConns:          100,
 		MaxIdleConnsPerHost:   20,

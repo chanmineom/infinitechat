@@ -27,7 +27,7 @@ func formatID(id int64) string {
 func filterFriends(ctx context.Context, c *svc.ServiceContext, userID int64, candidates []int64, failed *[]string) []int64 {
 	valid := make([]int64, 0, len(candidates))
 	for _, id := range candidates {
-		rel, err := c.FriendModel.FindOneByUserIdFriendId(ctx, userID, id)
+		rel, err := c.FriendModel.FindOneByUserIdFriendIdNoCache(ctx, userID, id)
 		if err != nil || rel == nil || rel.Status != constants.FriendStatusNormal {
 			if failed != nil {
 				*failed = append(*failed, strconv.FormatInt(id, 10))

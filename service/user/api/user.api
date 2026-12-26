@@ -91,6 +91,13 @@ type UpdateAvatarReq {
 	UserId int64  `json:"userId" form:"userId,optional" validate:"required" msg:"required=用户ID不能为空"`
 }
 
+type UpdateProfileReq {
+	UserId      int64  `json:"userId" validate:"required" msg:"required=用户ID不能为空"`
+	Nickname    string `json:"nickname,optional"`
+	Description string `json:"description,optional"`
+	Gender      int64  `json:"gender,optional"`
+}
+
 type GetUserBalanceReq {
 	UserIdPathReq
 }
@@ -343,6 +350,24 @@ type GetGroupMemberCountResp {
 	MemberCount int `json:"memberCount"`
 }
 
+type UpdateGroupReq {
+	SessionId  int64  `json:"sessionId" validate:"required" msg:"required=会话ID不能为空"`
+	OperatorId int64  `json:"operatorId" validate:"required" msg:"required=操作者ID不能为空"`
+	Name       string `json:"name,optional"`
+	Avatar     string `json:"avatar,optional"`
+}
+
+type TransferGroupReq {
+	SessionId  int64 `json:"sessionId" validate:"required" msg:"required=会话ID不能为空"`
+	OwnerId    int64 `json:"ownerId" validate:"required" msg:"required=群主ID不能为空"`
+	NewOwnerId int64 `json:"newOwnerId" validate:"required" msg:"required=新群主ID不能为空"`
+}
+
+type DissolveGroupReq {
+	SessionId int64 `json:"sessionId" validate:"required" msg:"required=会话ID不能为空"`
+	OwnerId   int64 `json:"ownerId" validate:"required" msg:"required=群主ID不能为空"`
+}
+
 @server (
 	prefix:  /api/user
 	group:   user
@@ -378,6 +403,9 @@ service user-api {
 
 	@handler updateAvatar
 	post /update/avatar (UpdateAvatarReq) returns (bool)
+
+	@handler updateProfile
+	post /update/profile (UpdateProfileReq) returns (bool)
 
 	@handler getUserBalance
 	get /balance/:userId (GetUserBalanceReq) returns (GetUserBalanceResp)
@@ -443,6 +471,15 @@ service user-api {
 
 	@handler exitGroup
 	post /exit (ExitGroupReq) returns (bool)
+
+	@handler updateGroup
+	post /update (UpdateGroupReq) returns (bool)
+
+	@handler transferGroup
+	post /transfer (TransferGroupReq) returns (bool)
+
+	@handler dissolveGroup
+	post /dissolve (DissolveGroupReq) returns (bool)
 
 	@handler getGroupMembers
 	get /:sessionId/members (GetGroupMembersReq) returns (GetGroupMembersResp)

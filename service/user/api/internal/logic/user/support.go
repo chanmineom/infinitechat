@@ -7,10 +7,8 @@ import (
 
 	"github.com/chanmineom/infinitechat/common/errorx"
 	"github.com/chanmineom/infinitechat/service/user/api/internal/pkg/captcha"
-	"github.com/chanmineom/infinitechat/service/user/api/internal/pkg/constants"
 	"github.com/chanmineom/infinitechat/service/user/api/internal/svc"
 	"github.com/chanmineom/infinitechat/service/user/model/user"
-	"github.com/zeromicro/go-zero/core/logx"
 )
 
 // verifyCaptcha 校验并消费验证码。
@@ -34,15 +32,11 @@ func accountOf(u *user.User) string {
 	return u.Email.String
 }
 
-// assignWsURI 选择一个实时节点并将其缓存到 Redis 中。
+// assignWsURI 选择一个实时节点并返回给客户端。
+// 注意：wsServerUri 这个 Redis hash 由 realtime 在真正建立/关闭 WebSocket 时维护，
+// 登录时不要写入，否则离线通知会被误判为“用户在线”而丢失。
 func assignWsURI(ctx context.Context, c *svc.ServiceContext, userID int64) string {
 	uid := strconv.FormatInt(userID, 10)
-	uri := c.WsLocator.Get(uid)
-	if uri == "" {
-		return ""
-	}
-	if err := c.Redis.HsetCtx(ctx, constants.RedisWsServerHashKey, uid, uri); err != nil {
-		logx.WithContext(ctx).Errorf("cache ws uri for user %d: %v", userID, err)
-	}
-	return uri
+	_ = ctx
+	return c.WsLocator.Get(uid)
 }

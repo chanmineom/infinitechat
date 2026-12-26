@@ -105,7 +105,7 @@ func (r *Resolver) HasInstances() bool {
 
 // Size 返回实例的数量。
 func (r *Resolver) Size() int {
-	r.mu.Lock()
+	r.mu.RLock()
 	defer r.mu.RUnlock()
 	return len(r.instances)
 }

@@ -137,6 +137,24 @@ type GetGroupMemberCountResp struct {
 	MemberCount int `json:"memberCount"`
 }
 
+type UpdateGroupReq struct {
+	SessionId  int64  `json:"sessionId" validate:"required" msg:"required=会话ID不能为空"`
+	OperatorId int64  `json:"operatorId" validate:"required" msg:"required=操作者ID不能为空"`
+	Name       string `json:"name,optional"`
+	Avatar     string `json:"avatar,optional"`
+}
+
+type TransferGroupReq struct {
+	SessionId  int64 `json:"sessionId" validate:"required" msg:"required=会话ID不能为空"`
+	OwnerId    int64 `json:"ownerId" validate:"required" msg:"required=群主ID不能为空"`
+	NewOwnerId int64 `json:"newOwnerId" validate:"required" msg:"required=新群主ID不能为空"`
+}
+
+type DissolveGroupReq struct {
+	SessionId int64 `json:"sessionId" validate:"required" msg:"required=会话ID不能为空"`
+	OwnerId   int64 `json:"ownerId" validate:"required" msg:"required=群主ID不能为空"`
+}
+
 type GetGroupMembersReq struct {
 	SessionId int64 `path:"sessionId" validate:"required" msg:"required=会话ID不能为空"`
 	PageNum   int32 `json:"pageNum,default=1" form:"pageNum,default=1"`
@@ -301,6 +319,13 @@ type UnblockFriendReq struct {
 type UpdateAvatarReq struct {
 	Uri    string `json:"uri" form:"uri,optional" validate:"required" msg:"required=uri不能为空"`
 	UserId int64  `json:"userId" form:"userId,optional" validate:"required" msg:"required=用户ID不能为空"`
+}
+
+type UpdateProfileReq struct {
+	UserId      int64  `json:"userId" validate:"required" msg:"required=用户ID不能为空"`
+	Nickname    string `json:"nickname,optional"`
+	Description string `json:"description,optional"`
+	Gender      int64  `json:"gender,optional"`
 }
 
 type UpdatePasswordReq struct {

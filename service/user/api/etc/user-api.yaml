@@ -52,5 +52,5 @@ Mail:
 Register:
   InitialBalance: 100000
   RobotID: 123
-  DefaultAvatar: http://47.115.55.73:9000/infinitec-chat/default_avatar.png
+  DefaultAvatar: http://192.168.64.2:9000/infinitechat/default_avatar.png
   DevPhoneCode: "123456"
